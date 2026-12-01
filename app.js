@@ -3,6 +3,25 @@
 const STORAGE_KEY = "pomodoro";
 const LANG_KEY = "tomat-lang";
 const COOKIE_KEY = "tomat-cookie";
+const SOUND_KEY = "tomat-sound";
+const SOUND_DB = "tomat-sounds";
+const MAX_CUSTOM_SOUNDS = 5;
+const MAX_SOUND_BYTES = 1024 * 1024;
+const MAX_SOUND_SECONDS = 10;
+const MASTER_MAX = 0.4;
+const DEFAULT_VOLUME = 60;
+const BUILTIN_SOUNDS = [
+  { id: "soft-bell", key: "soundSoftBell" },
+  { id: "double-bell", key: "soundDoubleBell" },
+  { id: "marimba", key: "soundMarimba" },
+  { id: "wood-tap", key: "soundWoodTap" },
+  { id: "chime", key: "soundChime" },
+  { id: "sine-ping", key: "soundSinePing" },
+  { id: "two-tone-up", key: "soundTwoToneUp" },
+  { id: "two-tone-down", key: "soundTwoToneDown" },
+  { id: "glass", key: "soundGlass" },
+  { id: "gentle-pulse", key: "soundGentlePulse" },
+];
 const MAX_MINUTES = 180;
 const DEFAULT_ID = "default";
 const RING_R = 52;
@@ -36,6 +55,18 @@ const els = {
   breakLabel: document.querySelector("#break-label"),
   hint: document.querySelector("#minutes-hint"),
   saveButton: document.querySelector("#save-button"),
+  soundHeading: document.querySelector("#sound-heading"),
+  soundMute: document.querySelector("#sound-mute"),
+  soundMuteLabel: document.querySelector("#sound-mute-label"),
+  soundVolume: document.querySelector("#sound-volume"),
+  soundVolumeLabel: document.querySelector("#sound-volume-label"),
+  soundList: document.querySelector("#sound-list"),
+  soundCustomHeading: document.querySelector("#sound-custom-heading"),
+  customSoundList: document.querySelector("#custom-sound-list"),
+  soundFileLabel: document.querySelector("#sound-file-label"),
+  soundFile: document.querySelector("#sound-file"),
+  soundHint: document.querySelector("#sound-hint"),
+  soundMessage: document.querySelector("#sound-message"),
   form: document.querySelector("#save-form"),
   name: document.querySelector("#timer-name"),
   focus: document.querySelector("#focus-minutes"),
@@ -59,6 +90,9 @@ let remainingMs = 0;
 let ticker = null;
 let phaseTimer = null;
 let audioCtx = null;
+let soundSettings = loadSoundSettings();
+let customSounds = [];
+let activeSources = [];
 
 function minutesToMs(minutes) {
   return minutes * 60 * 1000;
@@ -266,30 +300,338 @@ function primeAudio() {
   if (audioCtx.state === "suspended") audioCtx.resume().catch(function () {});
 }
 
-function beep() {
+function loadSoundSettings() {
+  const fallback = { id: "soft-bell", volume: DEFAULT_VOLUME, muted: false };
   try {
-    const Ctx = window.AudioContext || window.webkitAudioContext;
-    if (!Ctx) return;
-    if (!audioCtx) audioCtx = new Ctx();
-    const startTone = function () {
-      const now = audioCtx.currentTime;
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(880, now);
-      gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.exponentialRampToValueAtTime(0.12, now + 0.015);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.28);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(now);
-      osc.stop(now + 0.3);
+    const data = JSON.parse(localStorage.getItem(SOUND_KEY) || "");
+    if (!data || typeof data !== "object") return fallback;
+    const volume = Number(data.volume);
+    const id = typeof data.id === "string" ? data.id : fallback.id;
+    const known = BUILTIN_SOUNDS.some((sound) => sound.id === id) || id.indexOf("c-") === 0;
+    return {
+      id: known ? id : fallback.id,
+      volume: Number.isInteger(volume) && volume >= 0 && volume <= 100 ? volume : DEFAULT_VOLUME,
+      muted: data.muted === true,
     };
-    if (audioCtx.state === "suspended") audioCtx.resume().then(startTone).catch(function () {});
-    else startTone();
   } catch {
-    // The phase change still applies if the browser blocks sound.
+    return fallback;
   }
+}
+
+function persistSound() {
+  try {
+    localStorage.setItem(SOUND_KEY, JSON.stringify({
+      id: soundSettings.id,
+      volume: soundSettings.volume,
+      muted: soundSettings.muted,
+    }));
+  } catch {
+    // The choice still applies for this visit.
+  }
+}
+
+function isBuiltin(id) {
+  return BUILTIN_SOUNDS.some((sound) => sound.id === id);
+}
+
+function soundDb() {
+  return new Promise(function (resolve, reject) {
+    const request = indexedDB.open(SOUND_DB, 1);
+    request.onupgradeneeded = function () {
+      if (!request.result.objectStoreNames.contains("sounds")) {
+        request.result.createObjectStore("sounds", { keyPath: "id" });
+      }
+    };
+    request.onsuccess = function () { resolve(request.result); };
+    request.onerror = function () { reject(request.error); };
+  });
+}
+
+function idbAll() {
+  return soundDb().then(function (db) {
+    return new Promise(function (resolve, reject) {
+      const request = db.transaction("sounds", "readonly").objectStore("sounds").getAll();
+      request.onsuccess = function () { resolve(request.result || []); };
+      request.onerror = function () { reject(request.error); };
+    });
+  });
+}
+
+function idbPut(record) {
+  return soundDb().then(function (db) {
+    return new Promise(function (resolve, reject) {
+      const request = db.transaction("sounds", "readwrite").objectStore("sounds").put(record);
+      request.onsuccess = function () { resolve(); };
+      request.onerror = function () { reject(request.error); };
+    });
+  });
+}
+
+function idbDelete(id) {
+  return soundDb().then(function (db) {
+    return new Promise(function (resolve, reject) {
+      const request = db.transaction("sounds", "readwrite").objectStore("sounds").delete(id);
+      request.onsuccess = function () { resolve(); };
+      request.onerror = function () { reject(request.error); };
+    });
+  });
+}
+
+function showSoundError(message) {
+  if (!message) {
+    els.soundMessage.hidden = true;
+    els.soundMessage.textContent = "";
+    return;
+  }
+  els.soundMessage.hidden = false;
+  els.soundMessage.textContent = message;
+}
+
+function stopActive() {
+  const now = audioCtx ? audioCtx.currentTime : 0;
+  for (const node of activeSources) {
+    try { node.stop(now); } catch { /* already stopped */ }
+  }
+  activeSources = [];
+}
+
+function tone(ctx, dest, when, freq, dur, peak) {
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  const t0 = ctx.currentTime + when;
+  const attack = Math.min(0.03, dur * 0.18);
+  osc.type = "sine";
+  osc.frequency.setValueAtTime(freq, t0);
+  gain.gain.setValueAtTime(0.0001, t0);
+  gain.gain.exponentialRampToValueAtTime(peak, t0 + attack);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  osc.connect(gain);
+  gain.connect(dest);
+  osc.start(t0);
+  osc.stop(t0 + dur + 0.03);
+  activeSources.push(osc);
+}
+
+function scheduleBuiltin(ctx, dest, id) {
+  if (id === "soft-bell") {
+    tone(ctx, dest, 0, 660, 0.9, 0.48);
+    tone(ctx, dest, 0, 1320, 0.5, 0.12);
+  } else if (id === "double-bell") {
+    tone(ctx, dest, 0, 660, 0.62, 0.4);
+    tone(ctx, dest, 0, 1320, 0.35, 0.1);
+    tone(ctx, dest, 0.42, 784, 0.7, 0.4);
+    tone(ctx, dest, 0.42, 1568, 0.38, 0.1);
+  } else if (id === "marimba") {
+    tone(ctx, dest, 0, 392, 0.42, 0.55);
+    tone(ctx, dest, 0, 784, 0.18, 0.12);
+  } else if (id === "wood-tap") {
+    tone(ctx, dest, 0, 196, 0.12, 0.42);
+    tone(ctx, dest, 0.22, 164, 0.14, 0.38);
+  } else if (id === "chime") {
+    tone(ctx, dest, 0, 523, 1.15, 0.36);
+    tone(ctx, dest, 0, 784, 1.15, 0.16);
+  } else if (id === "sine-ping") {
+    tone(ctx, dest, 0, 740, 0.4, 0.5);
+  } else if (id === "two-tone-up") {
+    tone(ctx, dest, 0, 494, 0.34, 0.46);
+    tone(ctx, dest, 0.3, 659, 0.42, 0.46);
+  } else if (id === "two-tone-down") {
+    tone(ctx, dest, 0, 659, 0.34, 0.46);
+    tone(ctx, dest, 0.3, 494, 0.42, 0.46);
+  } else if (id === "glass") {
+    tone(ctx, dest, 0, 1175, 1.25, 0.3);
+    tone(ctx, dest, 0, 1760, 0.85, 0.1);
+  } else if (id === "gentle-pulse") {
+    tone(ctx, dest, 0, 349, 0.45, 0.38);
+    tone(ctx, dest, 0.28, 349, 0.45, 0.34);
+  } else {
+    tone(ctx, dest, 0, 660, 0.9, 0.48);
+  }
+}
+
+function useDefaultSound() {
+  if (soundSettings.id === "soft-bell") return;
+  soundSettings.id = "soft-bell";
+  persistSound();
+  renderSounds();
+}
+
+function playCustom(id, master) {
+  const item = customSounds.find(function (sound) { return sound.id === id; });
+  if (!item) {
+    useDefaultSound();
+    scheduleBuiltin(audioCtx, master, "soft-bell");
+    return;
+  }
+  item.blob.arrayBuffer().then(function (buffer) {
+    return audioCtx.decodeAudioData(buffer.slice(0));
+  }).then(function (audioBuffer) {
+    const source = audioCtx.createBufferSource();
+    const gain = audioCtx.createGain();
+    source.buffer = audioBuffer;
+    gain.gain.setValueAtTime(0.55, audioCtx.currentTime);
+    source.connect(gain);
+    gain.connect(master);
+    source.start();
+    source.stop(audioCtx.currentTime + Math.min(audioBuffer.duration, MAX_SOUND_SECONDS));
+    activeSources.push(source);
+  }).catch(function () {
+    useDefaultSound();
+    try { scheduleBuiltin(audioCtx, master, "soft-bell"); } catch { /* ignore */ }
+  });
+}
+
+function playSound(id, preview) {
+  if (!preview && soundSettings.muted) return;
+  primeAudio();
+  if (!audioCtx) return;
+  const run = function () {
+    try {
+      stopActive();
+      const master = audioCtx.createGain();
+      master.gain.setValueAtTime((soundSettings.volume / 100) * MASTER_MAX, audioCtx.currentTime);
+      master.connect(audioCtx.destination);
+      if (isBuiltin(id)) scheduleBuiltin(audioCtx, master, id);
+      else playCustom(id, master);
+    } catch {
+      // A failed sound does not stop the timer.
+    }
+  };
+  if (audioCtx.state === "suspended") audioCtx.resume().then(run).catch(function () {});
+  else run();
+}
+
+function beep() {
+  playSound(soundSettings.id, false);
+}
+
+function fileNameOf(file) {
+  const name = String(file.name || "").split(/[/\\]/).pop().replace(/\s+/g, " ").trim();
+  return name.slice(0, 80) || t("soundHeading");
+}
+
+function acceptedAudio(file) {
+  if (file.type && file.type.indexOf("audio/") === 0) return true;
+  return /\.(mp3|wav|ogg|m4a|aac|mp4)$/i.test(file.name || "");
+}
+
+function addSoundFile(file) {
+  showSoundError("");
+  if (!file) return;
+  if (!acceptedAudio(file)) {
+    showSoundError(t("soundErrorType"));
+    return;
+  }
+  if (file.size > MAX_SOUND_BYTES) {
+    showSoundError(t("soundErrorSize"));
+    return;
+  }
+  if (customSounds.length >= MAX_CUSTOM_SOUNDS) {
+    showSoundError(t("soundErrorLimit"));
+    return;
+  }
+  primeAudio();
+  if (!audioCtx) {
+    showSoundError(t("soundErrorType"));
+    return;
+  }
+  file.arrayBuffer().then(function (buffer) {
+    return audioCtx.decodeAudioData(buffer.slice(0));
+  }).then(function (audioBuffer) {
+    if (!audioBuffer || !isFinite(audioBuffer.duration) || audioBuffer.duration < 0.05) {
+      showSoundError(t("soundErrorType"));
+      return null;
+    }
+    if (audioBuffer.duration > MAX_SOUND_SECONDS + 0.05) {
+      showSoundError(t("soundErrorLength"));
+      return null;
+    }
+    const record = {
+      id: "c-" + newId(),
+      name: fileNameOf(file),
+      blob: file,
+      duration: audioBuffer.duration,
+    };
+    return idbPut(record).then(function () { return record; }, function () {
+      showSoundError(t("soundErrorSave"));
+      return null;
+    });
+  }).then(function (record) {
+    if (!record) return;
+    customSounds.push(record);
+    showSoundError("");
+    renderSounds();
+  }).catch(function () {
+    showSoundError(t("soundErrorType"));
+  });
+}
+
+function deleteCustomSound(id) {
+  idbDelete(id).then(function () {
+    customSounds = customSounds.filter(function (sound) { return sound.id !== id; });
+    if (soundSettings.id === id) soundSettings.id = "soft-bell";
+    persistSound();
+    renderSounds();
+  }).catch(function () {
+    showSoundError(t("soundErrorSave"));
+  });
+}
+
+function soundRow(id, name) {
+  const item = document.createElement("li");
+  item.className = "sound-row";
+  const choice = document.createElement("label");
+  choice.className = "sound-choice";
+  const input = document.createElement("input");
+  input.type = "radio";
+  input.name = "alert-sound";
+  input.value = id;
+  input.checked = soundSettings.id === id;
+  input.addEventListener("change", function () {
+    if (!input.checked) return;
+    soundSettings.id = id;
+    persistSound();
+  });
+  const text = document.createElement("span");
+  text.textContent = name;
+  choice.append(input, text);
+  const preview = document.createElement("button");
+  preview.type = "button";
+  preview.className = "btn ghost";
+  preview.textContent = t("soundPreview");
+  preview.setAttribute("aria-label", t("soundPreviewNamed").replace("{name}", name));
+  preview.addEventListener("click", function () { playSound(id, true); });
+  item.append(choice);
+  if (id.indexOf("c-") === 0) {
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "btn danger";
+    remove.textContent = t("remove");
+    remove.setAttribute("aria-label", t("removeNamed").replace("{name}", name));
+    remove.addEventListener("click", function () { deleteCustomSound(id); });
+    const actions = document.createElement("div");
+    actions.className = "sound-actions";
+    actions.append(preview, remove);
+    item.append(actions);
+  } else {
+    item.append(preview);
+  }
+  return item;
+}
+
+function renderSounds() {
+  els.soundHeading.textContent = t("soundHeading");
+  els.soundMuteLabel.textContent = t("soundMute");
+  els.soundVolumeLabel.textContent = t("soundVolume");
+  els.soundCustomHeading.textContent = t("soundCustomHeading");
+  els.soundFileLabel.textContent = t("soundAdd");
+  els.soundHint.textContent = t("soundHint");
+  if (document.activeElement !== els.soundVolume) els.soundVolume.value = String(soundSettings.volume);
+  els.soundMute.checked = soundSettings.muted;
+  els.soundList.replaceChildren();
+  for (const sound of BUILTIN_SOUNDS) els.soundList.append(soundRow(sound.id, t(sound.key)));
+  els.customSoundList.replaceChildren();
+  for (const sound of customSounds) els.customSoundList.append(soundRow(sound.id, sound.name));
 }
 
 // Remaining time comes from an absolute end timestamp so a throttled
@@ -497,6 +839,7 @@ function renderStatic() {
   renderLangSwitch();
   renderBanners();
   renderList();
+  renderSounds();
   renderClock();
 }
 
@@ -611,9 +954,26 @@ function saveTimer(event) {
 
 function init() {
   readPreferences();
+  soundSettings = loadSoundSettings();
   remainingMs = minutesToMs(currentTimer().focusMinutes);
-  renderStatic();
-  document.documentElement.dataset.ready = "true";
+  idbAll().then(function (records) {
+    customSounds = Array.isArray(records) ? records.filter(function (record) {
+      return record && typeof record.id === "string" && record.blob;
+    }) : [];
+    if (soundSettings.id.indexOf("c-") === 0 && !customSounds.some(function (sound) { return sound.id === soundSettings.id; })) {
+      soundSettings.id = "soft-bell";
+      persistSound();
+    }
+  }).catch(function () {
+    customSounds = [];
+    if (soundSettings.id.indexOf("c-") === 0) {
+      soundSettings.id = "soft-bell";
+      persistSound();
+    }
+  }).then(function () {
+    renderStatic();
+    document.documentElement.dataset.ready = "true";
+  });
 
   els.toggle.addEventListener("click", function () {
     if (running) pause();
@@ -640,6 +1000,20 @@ function init() {
   els.footerPrivacy.addEventListener("click", function () {
     els.privacy.hidden = false;
     els.privacy.scrollIntoView({ block: "nearest" });
+  });
+  els.soundMute.addEventListener("change", function () {
+    soundSettings.muted = els.soundMute.checked;
+    persistSound();
+  });
+  els.soundVolume.addEventListener("input", function () {
+    const volume = Number(els.soundVolume.value);
+    soundSettings.volume = Number.isInteger(volume) ? volume : DEFAULT_VOLUME;
+    persistSound();
+  });
+  els.soundFile.addEventListener("change", function () {
+    const file = els.soundFile.files && els.soundFile.files[0];
+    els.soundFile.value = "";
+    if (file) addSoundFile(file);
   });
 
   const inputs = [els.name, els.focus, els.breakInput];

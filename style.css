@@ -419,6 +419,102 @@ input {
   font-size: 1rem;
 }
 
+input[type="checkbox"],
+input[type="radio"] {
+  width: 1.15rem;
+  height: 1.15rem;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  accent-color: var(--accent);
+  flex: none;
+}
+
+input[type="range"] {
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  accent-color: var(--accent);
+}
+
+input[type="file"] {
+  width: 100%;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 0.35rem 0;
+  border: 0;
+  background: transparent;
+}
+
+.sound-panel h3 {
+  font-size: 0.98rem;
+}
+
+.sound-panel .sound-tools,
+.sound-panel .sound-list,
+.sound-panel .field,
+.sound-panel .hint,
+.sound-panel h3,
+.sound-panel .message {
+  max-width: 34rem;
+}
+
+.sound-tools,
+.sound-list {
+  display: grid;
+  gap: 8px;
+}
+
+.sound-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.mute {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  width: fit-content;
+}
+
+.volume-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+}
+
+.sound-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+}
+
+.sound-choice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 44px;
+}
+
+.sound-choice span { overflow-wrap: anywhere; }
+
+.sound-row .btn { padding-inline: 0.7rem; }
+
+.sound-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: flex-end;
+}
+
 .hint,
 .privacy p,
 .footer { color: var(--muted); }
@@ -483,6 +579,8 @@ input {
 
   .lang-switch { margin-left: auto; }
   .lang-menu { left: auto; right: 0; }
+
+  .sound-panel { grid-column: 1 / -1; }
 
   .timer {
     grid-row: span 2;

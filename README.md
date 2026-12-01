@@ -6,4 +6,6 @@ The default is 25 minutes of focus and a 5 minute break. When a phase ends, the 
 
 The interface is available in 21 languages: English, German, French, Spanish, Norwegian (bokmål), Finnish, Portuguese, simplified Chinese, Hindi, Russian, Swedish, Ukrainian, Hungarian, Czech, Italian, Swahili, Polish, Estonian, Lithuanian, Latvian, and Danish. The Swedish name is Tomat-timer.
 
+The end-of-phase sound can be changed. Built-in tones are made in the browser. Sound files you add stay in this browser and are not uploaded.
+
 The page sets no cookies and does not use analytics. Open [the site](https://7407874-ui.github.io/Pomodoro/) or `index.html` locally.

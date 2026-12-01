@@ -93,6 +93,29 @@
       </form>
     </section>
 
+    <section class="panel sound-panel" aria-labelledby="sound-heading">
+      <h2 id="sound-heading">Sound</h2>
+      <div class="sound-tools">
+        <label class="mute" for="sound-mute">
+          <input id="sound-mute" type="checkbox">
+          <span id="sound-mute-label">Mute</span>
+        </label>
+        <div class="volume-row">
+          <label id="sound-volume-label" for="sound-volume">Volume</label>
+          <input id="sound-volume" type="range" min="0" max="100" value="60" step="1">
+        </div>
+      </div>
+      <ul id="sound-list" class="sound-list"></ul>
+      <h3 id="sound-custom-heading">Your sounds</h3>
+      <ul id="custom-sound-list" class="sound-list"></ul>
+      <div class="field">
+        <label id="sound-file-label" for="sound-file">Add a sound</label>
+        <input id="sound-file" type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac,.mp4">
+      </div>
+      <p id="sound-hint" class="hint"></p>
+      <p id="sound-message" class="message" role="alert" hidden></p>
+    </section>
+
     <footer class="footer">
       <button type="button" id="footer-privacy" class="text-link">Cookies and storage</button>
       <section id="privacy" class="privacy" hidden>
