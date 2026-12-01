@@ -65,6 +65,7 @@ const els = {
   soundCustomHeading: document.querySelector("#sound-custom-heading"),
   customSoundList: document.querySelector("#custom-sound-list"),
   soundFileLabel: document.querySelector("#sound-file-label"),
+  soundFileStatus: document.querySelector("#sound-file-status"),
   soundFile: document.querySelector("#sound-file"),
   soundHint: document.querySelector("#sound-hint"),
   soundMessage: document.querySelector("#sound-message"),
@@ -380,6 +381,11 @@ function idbDelete(id) {
   });
 }
 
+function setFileStatus(name) {
+  if (!els.soundFileStatus) return;
+  els.soundFileStatus.textContent = name || "";
+}
+
 function showSoundError(message) {
   if (!message) {
     els.soundMessage.hidden = true;
@@ -388,6 +394,7 @@ function showSoundError(message) {
   }
   els.soundMessage.hidden = false;
   els.soundMessage.textContent = message;
+  setFileStatus("");
 }
 
 function stopActive() {
@@ -568,6 +575,7 @@ function addSoundFile(file) {
     if (!record) return;
     customSounds.push(record);
     showSoundError("");
+    setFileStatus(record.name);
     renderSounds();
   }).catch(function () {
     showSoundError(t("soundErrorType"));
@@ -800,7 +808,7 @@ function renderLangSwitch() {
   toggle.setAttribute("aria-controls", "lang-menu");
   toggle.setAttribute("aria-label", t("langGroup") + ", " + current.languageName);
   const currentImg = document.createElement("img");
-  currentImg.src = "flags/" + currentLang + ".svg?v=6";
+  currentImg.src = "flags/" + currentLang + ".svg?v=7";
   currentImg.alt = "";
   currentImg.width = 36;
   currentImg.height = 24;
@@ -831,7 +839,7 @@ function renderLangSwitch() {
     button.title = pack.languageName;
     button.setAttribute("aria-pressed", code === currentLang ? "true" : "false");
     const img = document.createElement("img");
-    img.src = "flags/" + code + ".svg?v=6";
+    img.src = "flags/" + code + ".svg?v=7";
     img.alt = "";
     img.width = 36;
     img.height = 24;
