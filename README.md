@@ -1,7 +1,9 @@
-# Pomodoro
+# Tomat-timer
 
-Statisk pomodorotimer. Ingen byggprocess, ingen server och ingen inloggning.
+A static tomato timer. No build step, no server, and no login.
 
-Standard är 25 minuter fokus och 5 minuter rast. När en fas tar slut byter timern själv till den andra och piper till. Egna timers sparas i webbläsaren tillsammans med vilken timer som är vald, och finns kvar efter omladdning. Själva nedräkningen börjar om vid omladdning.
+The default is 25 minutes of focus and a 5 minute break. When a phase ends, the timer switches to the other one and beeps. Custom timers, the selected timer, the language, and the storage notice are kept in the browser’s localStorage and survive a reload. The countdown itself starts over on reload.
 
-Öppna [sidan](https://7407874-ui.github.io/Pomodoro/) eller `index.html` lokalt.
+The interface is available in English, German, French, Spanish, Norwegian (bokmål), Finnish, Portuguese, simplified Chinese, Hindi, Russian, and Swedish. The Swedish name is Tomat-timer.
+
+The page sets no cookies and does not use analytics. Open [the site](https://7407874-ui.github.io/Pomodoro/) or `index.html` locally.

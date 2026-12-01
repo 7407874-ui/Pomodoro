@@ -1,40 +1,77 @@
 "use strict";
 
 const STORAGE_KEY = "pomodoro";
+const LANG_KEY = "tomat-lang";
+const COOKIE_KEY = "tomat-cookie";
 const MAX_MINUTES = 180;
 const DEFAULT_ID = "default";
-const DEFAULT_TIMER = {
-  id: DEFAULT_ID,
-  name: "Standard",
-  focusMinutes: 25,
-  breakMinutes: 5,
-};
+const RING_R = 52;
+const RING_C = 2 * Math.PI * RING_R;
 
 const els = {
+  notices: document.querySelector("#notices"),
+  suggest: document.querySelector("#suggest"),
+  suggestText: document.querySelector("#suggest-text"),
+  suggestYes: document.querySelector("#suggest-yes"),
+  suggestNo: document.querySelector("#suggest-no"),
+  cookie: document.querySelector("#cookie"),
+  cookieText: document.querySelector("#cookie-text"),
+  cookieDetails: document.querySelector("#cookie-details"),
+  cookieAccept: document.querySelector("#cookie-accept"),
+  cookieMore: document.querySelector("#cookie-more"),
+  product: document.querySelector("#product-name"),
+  lede: document.querySelector("#lede"),
+  langSwitch: document.querySelector("#lang-switch"),
   phase: document.querySelector("#phase"),
   phaseText: document.querySelector("#phase-text"),
   time: document.querySelector("#time"),
+  ring: document.querySelector("#ring"),
   toggle: document.querySelector("#toggle"),
   reset: document.querySelector("#reset"),
+  listHeading: document.querySelector("#list-heading"),
   list: document.querySelector("#timer-list"),
+  saveHeading: document.querySelector("#save-heading"),
+  nameLabel: document.querySelector("#name-label"),
+  focusLabel: document.querySelector("#focus-label"),
+  breakLabel: document.querySelector("#break-label"),
+  hint: document.querySelector("#minutes-hint"),
+  saveButton: document.querySelector("#save-button"),
   form: document.querySelector("#save-form"),
   name: document.querySelector("#timer-name"),
   focus: document.querySelector("#focus-minutes"),
   breakInput: document.querySelector("#break-minutes"),
   message: document.querySelector("#message"),
+  footerPrivacy: document.querySelector("#footer-privacy"),
+  privacy: document.querySelector("#privacy"),
+  privacyTitle: document.querySelector("#privacy-title"),
+  privacyBody: document.querySelector("#privacy-body"),
+  description: document.querySelector('meta[name="description"]'),
 };
 
 let state = loadState();
+let currentLang = "en";
+let suggestion = null;
+let cookieOn = true;
 let phase = "focus";
 let running = false;
 let phaseEndsAt = null;
-let remainingMs = minutesToMs(currentTimer().focusMinutes);
+let remainingMs = 0;
 let ticker = null;
 let phaseTimer = null;
 let audioCtx = null;
 
 function minutesToMs(minutes) {
   return minutes * 60 * 1000;
+}
+
+function t(key) {
+  const pack = window.TRANSLATIONS[currentLang] || window.TRANSLATIONS.en;
+  const value = pack[key];
+  return typeof value === "string" ? value : window.TRANSLATIONS.en[key];
+}
+
+function htmlLang(code) {
+  return window.HTML_LANG[code] || code;
 }
 
 function formatRemaining(ms) {
@@ -45,11 +82,12 @@ function formatRemaining(ms) {
 }
 
 function phaseName() {
-  return phase === "focus" ? "Fokus" : "Rast";
+  return phase === "focus" ? t("phaseFocus") : t("phaseBreak");
 }
 
 function labelFor(timer) {
-  return timer.name + " (" + timer.focusMinutes + " + " + timer.breakMinutes + " min)";
+  const name = timer.id === DEFAULT_ID ? t("defaultName") : timer.name;
+  return name + " (" + timer.focusMinutes + " + " + timer.breakMinutes + " " + t("minuteAbbrev") + ")";
 }
 
 function parseName(value) {
@@ -62,6 +100,10 @@ function parseMinutes(value) {
   const minutes = Number(text);
   if (!Number.isInteger(minutes) || minutes < 1 || minutes > MAX_MINUTES) return null;
   return minutes;
+}
+
+function fold(value) {
+  return String(value).toLocaleLowerCase(htmlLang(currentLang));
 }
 
 function isValidStoredTimer(item) {
@@ -117,8 +159,12 @@ function persist() {
 }
 
 function currentTimer() {
-  if (state.selectedId === DEFAULT_ID) return DEFAULT_TIMER;
-  return state.timers.find((timer) => timer.id === state.selectedId) || DEFAULT_TIMER;
+  if (state.selectedId === DEFAULT_ID) return defaultTimer();
+  return state.timers.find((timer) => timer.id === state.selectedId) || defaultTimer();
+}
+
+function defaultTimer() {
+  return { id: DEFAULT_ID, focusMinutes: 25, breakMinutes: 5 };
 }
 
 function newId() {
@@ -149,9 +195,68 @@ function showError(message, field) {
 }
 
 function nameTaken(name) {
-  const key = name.toLocaleLowerCase("sv");
-  if (key === DEFAULT_TIMER.name.toLocaleLowerCase("sv")) return true;
-  return state.timers.some((timer) => timer.name.toLocaleLowerCase("sv") === key);
+  const key = fold(name);
+  if (key === fold(t("defaultName"))) return true;
+  return state.timers.some((timer) => fold(timer.name) === key);
+}
+
+function matchLang(tag) {
+  if (!tag || typeof tag !== "string") return null;
+  const norm = tag.toLowerCase().replace(/_/g, "-");
+  if (norm === "zh" || norm.startsWith("zh-")) return "zh";
+  if (
+    norm === "nb" || norm.startsWith("nb-") ||
+    norm === "nn" || norm.startsWith("nn-") ||
+    norm === "no" || norm.startsWith("no-")
+  ) return "no";
+  const primary = norm.split("-")[0];
+  if (Object.prototype.hasOwnProperty.call(window.TRANSLATIONS, primary)) return primary;
+  return null;
+}
+
+function detectSuggestedLang() {
+  const list = navigator.languages && navigator.languages.length
+    ? navigator.languages
+    : [navigator.language];
+  for (let i = 0; i < list.length; i += 1) {
+    const code = matchLang(list[i]);
+    if (code) return code;
+  }
+  return null;
+}
+
+function readPreferences() {
+  let storedLang = null;
+  try {
+    storedLang = localStorage.getItem(LANG_KEY);
+    cookieOn = localStorage.getItem(COOKIE_KEY) !== "1";
+  } catch {
+    cookieOn = true;
+  }
+  if (storedLang && window.TRANSLATIONS[storedLang]) {
+    currentLang = storedLang;
+    suggestion = null;
+    return;
+  }
+  currentLang = "en";
+  const detected = detectSuggestedLang();
+  suggestion = detected && detected !== "en" ? detected : null;
+}
+
+function rememberLang(code) {
+  suggestion = null;
+  try {
+    localStorage.setItem(LANG_KEY, code);
+  } catch {
+    // The choice still applies for this visit.
+  }
+}
+
+function setLanguage(code) {
+  if (!window.TRANSLATIONS[code]) return;
+  currentLang = code;
+  rememberLang(code);
+  renderStatic();
 }
 
 function primeAudio() {
@@ -167,18 +272,18 @@ function beep() {
     if (!Ctx) return;
     if (!audioCtx) audioCtx = new Ctx();
     const startTone = function () {
-      const t = audioCtx.currentTime;
+      const now = audioCtx.currentTime;
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
       osc.type = "sine";
-      osc.frequency.setValueAtTime(880, t);
-      gain.gain.setValueAtTime(0.0001, t);
-      gain.gain.exponentialRampToValueAtTime(0.12, t + 0.015);
-      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.28);
+      osc.frequency.setValueAtTime(880, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.12, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.28);
       osc.connect(gain);
       gain.connect(audioCtx.destination);
-      osc.start(t);
-      osc.stop(t + 0.3);
+      osc.start(now);
+      osc.stop(now + 0.3);
     };
     if (audioCtx.state === "suspended") audioCtx.resume().then(startTone).catch(function () {});
     else startTone();
@@ -234,32 +339,41 @@ function tick() {
   if (crossings > 0) armPhaseTimer();
 }
 
+function renderRing() {
+  const timer = currentTimer();
+  const total = minutesToMs(phase === "focus" ? timer.focusMinutes : timer.breakMinutes);
+  const ratio = total > 0 ? Math.min(1, Math.max(0, remainingMs / total)) : 0;
+  els.ring.style.strokeDasharray = (RING_C * ratio) + " " + RING_C;
+}
+
 function renderClock() {
   const text = formatRemaining(remainingMs);
   const name = phaseName();
-  const title = text + " · " + name;
+  const title = text + " · " + name + " · " + t("productName");
   if (els.time.textContent !== text) els.time.textContent = text;
   if (els.phaseText.textContent !== name) els.phaseText.textContent = name;
   els.phase.dataset.phase = phase;
   document.body.dataset.phase = phase;
   document.body.dataset.running = running ? "true" : "false";
-  const toggleLabel = running ? "Pausa" : "Start";
+  const toggleLabel = running ? t("pause") : t("start");
   if (els.toggle.textContent !== toggleLabel) els.toggle.textContent = toggleLabel;
   els.toggle.setAttribute("aria-pressed", running ? "true" : "false");
   if (document.title !== title) document.title = title;
+  renderRing();
 }
 
 function renderList() {
   const selected = currentTimer();
   els.list.replaceChildren();
-  const timers = [DEFAULT_TIMER].concat(state.timers);
+  const timers = [defaultTimer()].concat(state.timers);
   for (const timer of timers) {
     const item = document.createElement("li");
     item.className = "timer-row" + (timer.id === DEFAULT_ID ? " single" : "");
     const choice = document.createElement("button");
     choice.type = "button";
     choice.className = "choice";
-    choice.textContent = labelFor(timer);
+    const displayName = timer.id === DEFAULT_ID ? t("defaultName") : timer.name;
+    choice.textContent = labelFor(Object.assign({ name: displayName }, timer));
     choice.setAttribute("aria-pressed", timer.id === selected.id ? "true" : "false");
     choice.addEventListener("click", function () { selectTimer(timer.id); });
     item.append(choice);
@@ -267,13 +381,75 @@ function renderList() {
       const remove = document.createElement("button");
       remove.type = "button";
       remove.className = "btn danger";
-      remove.textContent = "Ta bort";
-      remove.setAttribute("aria-label", "Ta bort " + timer.name);
+      remove.textContent = t("remove");
+      remove.setAttribute("aria-label", t("removeNamed").replace("{name}", timer.name));
       remove.addEventListener("click", function () { deleteTimer(timer.id); });
       item.append(remove);
     }
     els.list.append(item);
   }
+}
+
+function renderLangSwitch() {
+  els.langSwitch.setAttribute("aria-label", t("langGroup"));
+  els.langSwitch.replaceChildren();
+  for (const code of window.LANG_ORDER) {
+    const pack = window.TRANSLATIONS[code];
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "flag";
+    button.lang = htmlLang(code);
+    button.setAttribute("aria-label", pack.languageName);
+    button.title = pack.languageName;
+    button.setAttribute("aria-pressed", code === currentLang ? "true" : "false");
+    const img = document.createElement("img");
+    img.src = "flags/" + code + ".svg";
+    img.alt = "";
+    img.width = 36;
+    img.height = 24;
+    button.append(img);
+    button.addEventListener("click", function () { setLanguage(code); });
+    els.langSwitch.append(button);
+  }
+}
+
+function renderBanners() {
+  els.notices.hidden = !suggestion && !cookieOn;
+  els.suggest.hidden = !suggestion;
+  if (suggestion) {
+    const pack = window.TRANSLATIONS[suggestion];
+    els.suggest.lang = htmlLang(suggestion);
+    els.suggestText.textContent = pack.suggestText;
+    els.suggestYes.textContent = pack.suggestYes;
+    els.suggestNo.textContent = pack.suggestNo;
+  }
+  els.cookie.hidden = !cookieOn;
+  els.cookieText.textContent = t("cookieText");
+  els.cookieDetails.textContent = t("privacyBody");
+  els.cookieAccept.textContent = t("cookieAccept");
+  els.cookieMore.textContent = t("cookieMore");
+}
+
+function renderStatic() {
+  document.documentElement.lang = htmlLang(currentLang);
+  if (els.description) els.description.setAttribute("content", t("description"));
+  els.product.textContent = t("productName");
+  els.lede.textContent = t("lede");
+  els.listHeading.textContent = t("myTimers");
+  els.saveHeading.textContent = t("saveHeading");
+  els.nameLabel.textContent = t("nameLabel");
+  els.focusLabel.textContent = t("focusLabel");
+  els.breakLabel.textContent = t("breakLabel");
+  els.hint.textContent = t("minutesHint");
+  els.saveButton.textContent = t("save");
+  els.reset.textContent = t("reset");
+  els.footerPrivacy.textContent = t("footerPrivacy");
+  els.privacyTitle.textContent = t("privacyTitle");
+  els.privacyBody.textContent = t("privacyBody");
+  renderLangSwitch();
+  renderBanners();
+  renderList();
+  renderClock();
 }
 
 function start() {
@@ -313,7 +489,7 @@ function selectTimer(id) {
   state.selectedId = id;
   if (!persist()) {
     state.selectedId = previousId;
-    showError("Kunde inte spara valet i webbläsaren.");
+    showError(t("errorSave"));
     return;
   }
   showError("");
@@ -331,7 +507,7 @@ function deleteTimer(id) {
   if (!persist()) {
     state.timers = previousTimers;
     state.selectedId = previousId;
-    showError("Kunde inte spara i webbläsaren.");
+    showError(t("errorSave"));
     return;
   }
   showError("");
@@ -343,25 +519,25 @@ function saveTimer(event) {
   event.preventDefault();
   const name = parseName(els.name.value);
   if (!name) {
-    showError("Skriv ett namn.", els.name);
+    showError(t("errorName"), els.name);
     return;
   }
   if (name.length > 40) {
-    showError("Namnet får vara högst 40 tecken.", els.name);
+    showError(t("errorNameLong"), els.name);
     return;
   }
   const focusMinutes = parseMinutes(els.focus.value);
   if (focusMinutes == null) {
-    showError("Fokus måste vara hela minuter från 1 till 180.", els.focus);
+    showError(t("errorFocus"), els.focus);
     return;
   }
   const breakMinutes = parseMinutes(els.breakInput.value);
   if (breakMinutes == null) {
-    showError("Rast måste vara hela minuter från 1 till 180.", els.breakInput);
+    showError(t("errorBreak"), els.breakInput);
     return;
   }
   if (nameTaken(name)) {
-    showError("En timer med det namnet finns redan.", els.name);
+    showError(t("errorDuplicate"), els.name);
     return;
   }
   const timer = {
@@ -376,7 +552,7 @@ function saveTimer(event) {
   if (!persist()) {
     state.timers.pop();
     state.selectedId = previousId;
-    showError("Kunde inte spara i webbläsaren.");
+    showError(t("errorSave"));
     return;
   }
   els.form.reset();
@@ -386,15 +562,38 @@ function saveTimer(event) {
 }
 
 function init() {
-  renderList();
-  renderClock();
+  readPreferences();
+  remainingMs = minutesToMs(currentTimer().focusMinutes);
+  renderStatic();
   document.documentElement.dataset.ready = "true";
+
   els.toggle.addEventListener("click", function () {
     if (running) pause();
     else start();
   });
   els.reset.addEventListener("click", reset);
   els.form.addEventListener("submit", saveTimer);
+  els.suggestYes.addEventListener("click", function () {
+    if (suggestion) setLanguage(suggestion);
+  });
+  els.suggestNo.addEventListener("click", function () {
+    setLanguage("en");
+  });
+  els.cookieAccept.addEventListener("click", function () {
+    cookieOn = false;
+    try { localStorage.setItem(COOKIE_KEY, "1"); } catch { /* still dismiss for this visit */ }
+    renderBanners();
+  });
+  els.cookieMore.addEventListener("click", function () {
+    const willOpen = els.cookieDetails.hidden;
+    els.cookieDetails.hidden = !willOpen;
+    els.cookieMore.setAttribute("aria-expanded", willOpen ? "true" : "false");
+  });
+  els.footerPrivacy.addEventListener("click", function () {
+    els.privacy.hidden = false;
+    els.privacy.scrollIntoView({ block: "nearest" });
+  });
+
   const inputs = [els.name, els.focus, els.breakInput];
   for (const input of inputs) {
     input.addEventListener("input", function () {
