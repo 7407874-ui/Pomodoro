@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Enkel pomodorotimer med fokus och rast. Egna timers sparas i webbläsaren.">
+  <meta name="theme-color" content="#f3ecdf">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6.5' fill='%238f341c'/%3E%3C/svg%3E">
+  <title>Pomodoro</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <noscript><p class="noscript">Timern behöver JavaScript.</p></noscript>
+  <main class="app">
+    <header class="top">
+      <h1>Pomodoro</h1>
+      <p class="lede">Fokus och rast, i webbläsaren.</p>
+    </header>
+
+    <section class="timer" aria-labelledby="phase-text">
+      <p id="phase" class="phase" data-phase="focus" aria-live="polite">
+        <span class="dot" aria-hidden="true"></span>
+        <span id="phase-text">Fokus</span>
+      </p>
+      <p id="time" class="time" role="timer">25:00</p>
+      <div class="controls">
+        <button type="button" id="toggle" class="btn primary" aria-pressed="false">Start</button>
+        <button type="button" id="reset" class="btn ghost">Återställ</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Mina timers</h2>
+      <ul id="timer-list" class="timer-list"></ul>
+    </section>
+
+    <section class="panel">
+      <h2>Spara egen timer</h2>
+      <form id="save-form" autocomplete="off" novalidate>
+        <div class="field">
+          <label for="timer-name">Namn</label>
+          <input id="timer-name" name="name" type="text" maxlength="40" autocomplete="off">
+        </div>
+        <div class="minutes">
+          <div class="field">
+            <label for="focus-minutes">Fokus (min)</label>
+            <input id="focus-minutes" name="focus" type="text" inputmode="numeric" maxlength="3" pattern="[0-9]*" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="break-minutes">Rast (min)</label>
+            <input id="break-minutes" name="break" type="text" inputmode="numeric" maxlength="3" pattern="[0-9]*" autocomplete="off">
+          </div>
+        </div>
+        <p class="hint">Hela minuter från 1 till 180.</p>
+        <p id="message" class="message" role="alert" hidden></p>
+        <button type="submit" class="btn primary full">Spara</button>
+      </form>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
