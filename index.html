@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#1a1210" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="data:image/svg+xml,%3Csvg viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='9' r='5.2' fill='%23c0392b'/%3E%3Cpath d='M8 4.2c.2-1.4 1.6-2.2 3-2.2-.6 1.2-.6 2-.4 2.6-1 .2-1.8.1-2.6-.4z' fill='%232f7d32'/%3E%3C/svg%3E">
   <title>Tomato Timer</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
   <noscript><p class="noscript">This timer needs JavaScript.</p></noscript>
@@ -93,28 +93,31 @@
       </form>
     </section>
 
-    <section class="panel sound-panel" aria-labelledby="sound-heading">
-      <h2 id="sound-heading">Sound</h2>
-      <div class="sound-tools">
+    <details class="panel sound-panel" open>
+      <summary><span id="sound-heading">Sound</span></summary>
+      <div class="sound-controls">
         <label class="mute" for="sound-mute">
           <input id="sound-mute" type="checkbox">
           <span id="sound-mute-label">Mute</span>
         </label>
-        <div class="volume-row">
-          <label id="sound-volume-label" for="sound-volume">Volume</label>
+        <label class="volume" for="sound-volume">
+          <span id="sound-volume-label">Volume</span>
           <input id="sound-volume" type="range" min="0" max="100" value="60" step="1">
-        </div>
+        </label>
       </div>
-      <ul id="sound-list" class="sound-list"></ul>
-      <h3 id="sound-custom-heading">Your sounds</h3>
-      <ul id="custom-sound-list" class="sound-list"></ul>
-      <div class="field">
-        <label id="sound-file-label" for="sound-file">Add a sound</label>
+      <div class="sound-pick">
+        <select id="sound-select" aria-labelledby="sound-heading"></select>
+        <button type="button" id="sound-preview" class="btn ghost">Play</button>
+      </div>
+      <div class="sound-custom">
+        <h3 id="sound-custom-heading">Your sounds</h3>
+        <ul id="custom-sound-list" class="sound-list"></ul>
+        <label class="file-line" id="sound-file-label" for="sound-file">Add a sound</label>
         <input id="sound-file" type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac,.mp4">
+        <p id="sound-hint" class="hint"></p>
+        <p id="sound-message" class="message" role="alert" hidden></p>
       </div>
-      <p id="sound-hint" class="hint"></p>
-      <p id="sound-message" class="message" role="alert" hidden></p>
-    </section>
+    </details>
 
     <footer class="footer">
       <button type="button" id="footer-privacy" class="text-link">Cookies and storage</button>
@@ -124,7 +127,7 @@
       </section>
     </footer>
   </main>
-  <script src="lang.js"></script>
-  <script src="app.js"></script>
+  <script src="lang.js?v=5"></script>
+  <script src="app.js?v=5"></script>
 </body>
 </html>

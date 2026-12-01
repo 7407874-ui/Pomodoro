@@ -60,7 +60,8 @@ const els = {
   soundMuteLabel: document.querySelector("#sound-mute-label"),
   soundVolume: document.querySelector("#sound-volume"),
   soundVolumeLabel: document.querySelector("#sound-volume-label"),
-  soundList: document.querySelector("#sound-list"),
+  soundSelect: document.querySelector("#sound-select"),
+  soundPreview: document.querySelector("#sound-preview"),
   soundCustomHeading: document.querySelector("#sound-custom-heading"),
   customSoundList: document.querySelector("#custom-sound-list"),
   soundFileLabel: document.querySelector("#sound-file-label"),
@@ -92,6 +93,7 @@ let phaseTimer = null;
 let audioCtx = null;
 let soundSettings = loadSoundSettings();
 let customSounds = [];
+let customSoundsReady = false;
 let activeSources = [];
 
 function minutesToMs(minutes) {
@@ -577,61 +579,108 @@ function deleteCustomSound(id) {
   });
 }
 
-function soundRow(id, name) {
+function setText(el, value) {
+  if (el) el.textContent = value;
+}
+
+function normalizeSoundSettings() {
+  if (!soundSettings || typeof soundSettings !== "object") {
+    soundSettings = { id: "soft-bell", volume: DEFAULT_VOLUME, muted: false };
+  }
+  if (!Array.isArray(customSounds)) customSounds = [];
+  const volume = Number(soundSettings.volume);
+  soundSettings.volume = Number.isInteger(volume) && volume >= 0 && volume <= 100 ? volume : DEFAULT_VOLUME;
+  soundSettings.muted = soundSettings.muted === true;
+  const id = typeof soundSettings.id === "string" ? soundSettings.id : "";
+  const custom = customSounds.some(function (sound) { return sound && sound.id === id; });
+  if (isBuiltin(id) || custom) return;
+  if (customSoundsReady || id.indexOf("c-") !== 0) soundSettings.id = "soft-bell";
+}
+
+function customRow(sound) {
   const item = document.createElement("li");
   item.className = "sound-row";
-  const choice = document.createElement("label");
-  choice.className = "sound-choice";
-  const input = document.createElement("input");
-  input.type = "radio";
-  input.name = "alert-sound";
-  input.value = id;
-  input.checked = soundSettings.id === id;
-  input.addEventListener("change", function () {
-    if (!input.checked) return;
-    soundSettings.id = id;
-    persistSound();
-  });
-  const text = document.createElement("span");
-  text.textContent = name;
-  choice.append(input, text);
+  const name = document.createElement("span");
+  name.textContent = String(sound.name || sound.id);
   const preview = document.createElement("button");
   preview.type = "button";
   preview.className = "btn ghost";
   preview.textContent = t("soundPreview");
-  preview.setAttribute("aria-label", t("soundPreviewNamed").replace("{name}", name));
-  preview.addEventListener("click", function () { playSound(id, true); });
-  item.append(choice);
-  if (id.indexOf("c-") === 0) {
-    const remove = document.createElement("button");
-    remove.type = "button";
-    remove.className = "btn danger";
-    remove.textContent = t("remove");
-    remove.setAttribute("aria-label", t("removeNamed").replace("{name}", name));
-    remove.addEventListener("click", function () { deleteCustomSound(id); });
-    const actions = document.createElement("div");
-    actions.className = "sound-actions";
-    actions.append(preview, remove);
-    item.append(actions);
-  } else {
-    item.append(preview);
-  }
+  preview.setAttribute("aria-label", t("soundPreviewNamed").replace("{name}", name.textContent));
+  preview.addEventListener("click", function () { playSound(sound.id, true); });
+  const remove = document.createElement("button");
+  remove.type = "button";
+  remove.className = "btn danger";
+  remove.textContent = t("remove");
+  remove.setAttribute("aria-label", t("removeNamed").replace("{name}", name.textContent));
+  remove.addEventListener("click", function () { deleteCustomSound(sound.id); });
+  item.append(name, preview, remove);
   return item;
 }
 
 function renderSounds() {
-  els.soundHeading.textContent = t("soundHeading");
-  els.soundMuteLabel.textContent = t("soundMute");
-  els.soundVolumeLabel.textContent = t("soundVolume");
-  els.soundCustomHeading.textContent = t("soundCustomHeading");
-  els.soundFileLabel.textContent = t("soundAdd");
-  els.soundHint.textContent = t("soundHint");
-  if (document.activeElement !== els.soundVolume) els.soundVolume.value = String(soundSettings.volume);
-  els.soundMute.checked = soundSettings.muted;
-  els.soundList.replaceChildren();
-  for (const sound of BUILTIN_SOUNDS) els.soundList.append(soundRow(sound.id, t(sound.key)));
-  els.customSoundList.replaceChildren();
-  for (const sound of customSounds) els.customSoundList.append(soundRow(sound.id, sound.name));
+  normalizeSoundSettings();
+  setText(els.soundHeading, t("soundHeading"));
+  setText(els.soundMuteLabel, t("soundMute"));
+  setText(els.soundVolumeLabel, t("soundVolume"));
+  setText(els.soundCustomHeading, t("soundCustomHeading"));
+  setText(els.soundFileLabel, t("soundAdd"));
+  setText(els.soundHint, t("soundHint"));
+  if (els.soundVolume && document.activeElement !== els.soundVolume) {
+    els.soundVolume.value = String(soundSettings.volume);
+  }
+  if (els.soundMute) els.soundMute.checked = soundSettings.muted;
+  if (els.soundSelect) {
+    const previous = els.soundSelect.value;
+    els.soundSelect.replaceChildren();
+    for (const sound of BUILTIN_SOUNDS) {
+      const option = document.createElement("option");
+      option.value = sound.id;
+      option.textContent = t(sound.key);
+      els.soundSelect.append(option);
+    }
+    for (const sound of customSounds) {
+      try {
+        if (!sound || typeof sound.id !== "string") continue;
+        const option = document.createElement("option");
+        option.value = sound.id;
+        option.textContent = String(sound.name || sound.id);
+        els.soundSelect.append(option);
+      } catch {
+        // One bad saved file must not hide the built-in sounds.
+      }
+    }
+    const available = Array.from(els.soundSelect.options).some(function (option) {
+      return option.value === soundSettings.id;
+    });
+    if (available) els.soundSelect.value = soundSettings.id;
+    else if (customSoundsReady) {
+      soundSettings.id = "soft-bell";
+      els.soundSelect.value = "soft-bell";
+    } else {
+      els.soundSelect.value = "soft-bell";
+    }
+    if (previous && previous !== els.soundSelect.value && document.activeElement === els.soundSelect) {
+      els.soundSelect.value = soundSettings.id;
+    }
+  }
+  if (els.soundPreview) {
+    const selected = els.soundSelect && els.soundSelect.selectedOptions[0];
+    const name = selected ? selected.textContent : t("soundSoftBell");
+    els.soundPreview.textContent = t("soundPreview");
+    els.soundPreview.setAttribute("aria-label", t("soundPreviewNamed").replace("{name}", name));
+  }
+  if (els.customSoundList) {
+    els.customSoundList.replaceChildren();
+    for (const sound of customSounds) {
+      try {
+        if (!sound || typeof sound.id !== "string") continue;
+        els.customSoundList.append(customRow(sound));
+      } catch {
+        // Skip a corrupt custom row.
+      }
+    }
+  }
 }
 
 // Remaining time comes from an absolute end timestamp so a throttled
@@ -745,7 +794,7 @@ function renderLangSwitch() {
   toggle.setAttribute("aria-controls", "lang-menu");
   toggle.setAttribute("aria-label", t("langGroup") + ", " + current.languageName);
   const currentImg = document.createElement("img");
-  currentImg.src = "flags/" + currentLang + ".svg";
+  currentImg.src = "flags/" + currentLang + ".svg?v=5";
   currentImg.alt = "";
   currentImg.width = 36;
   currentImg.height = 24;
@@ -776,7 +825,7 @@ function renderLangSwitch() {
     button.title = pack.languageName;
     button.setAttribute("aria-pressed", code === currentLang ? "true" : "false");
     const img = document.createElement("img");
-    img.src = "flags/" + code + ".svg";
+    img.src = "flags/" + code + ".svg?v=5";
     img.alt = "";
     img.width = 36;
     img.height = 24;
@@ -954,25 +1003,26 @@ function saveTimer(event) {
 
 function init() {
   readPreferences();
-  soundSettings = loadSoundSettings();
+  try {
+    soundSettings = loadSoundSettings();
+  } catch {
+    soundSettings = { id: "soft-bell", volume: DEFAULT_VOLUME, muted: false };
+  }
   remainingMs = minutesToMs(currentTimer().focusMinutes);
-  idbAll().then(function (records) {
+  renderStatic();
+  document.documentElement.dataset.ready = "true";
+  Promise.resolve().then(idbAll).then(function (records) {
     customSounds = Array.isArray(records) ? records.filter(function (record) {
       return record && typeof record.id === "string" && record.blob;
     }) : [];
-    if (soundSettings.id.indexOf("c-") === 0 && !customSounds.some(function (sound) { return sound.id === soundSettings.id; })) {
-      soundSettings.id = "soft-bell";
-      persistSound();
-    }
   }).catch(function () {
     customSounds = [];
-    if (soundSettings.id.indexOf("c-") === 0) {
-      soundSettings.id = "soft-bell";
-      persistSound();
-    }
   }).then(function () {
-    renderStatic();
-    document.documentElement.dataset.ready = "true";
+    customSoundsReady = true;
+    const before = soundSettings.id;
+    normalizeSoundSettings();
+    if (soundSettings.id !== before) persistSound();
+    renderSounds();
   });
 
   els.toggle.addEventListener("click", function () {
@@ -1014,6 +1064,14 @@ function init() {
     const file = els.soundFile.files && els.soundFile.files[0];
     els.soundFile.value = "";
     if (file) addSoundFile(file);
+  });
+  els.soundSelect.addEventListener("change", function () {
+    soundSettings.id = els.soundSelect.value || "soft-bell";
+    persistSound();
+    renderSounds();
+  });
+  els.soundPreview.addEventListener("click", function () {
+    playSound(soundSettings.id, true);
   });
 
   const inputs = [els.name, els.focus, els.breakInput];
