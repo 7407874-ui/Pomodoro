@@ -117,14 +117,72 @@ h1 {
 .lede { color: var(--muted); margin-top: 2px; }
 
 .lang-switch {
-  display: flex;
-  flex-wrap: wrap;
+  position: relative;
+  justify-self: start;
+}
+
+.lang-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 4px 10px 4px 4px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.lang-toggle img,
+.flag img {
+  display: block;
+  width: 36px;
+  height: 24px;
+  object-fit: cover;
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.18);
+  flex: none;
+}
+
+.lang-toggle-name {
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.lang-toggle-caret {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+  flex: none;
+}
+
+.lang-toggle[aria-expanded="true"] .lang-toggle-caret {
+  transform: translateY(2px) rotate(225deg);
+}
+
+.lang-menu {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 6px);
+  left: 0;
+  width: min(280px, calc(100vw - 32px));
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 6px;
+  padding: 8px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
 }
 
 .flag {
-  width: 44px;
-  height: 36px;
+  width: 100%;
+  height: 40px;
   padding: 4px;
   border-radius: 10px;
   border: 1px solid var(--line);
@@ -134,12 +192,8 @@ h1 {
 }
 
 .flag img {
-  display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  border-radius: 3px;
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.18);
 }
 
 .flag[aria-pressed="true"] {
@@ -339,6 +393,7 @@ h2 {
 .btn:focus-visible,
 .choice:focus-visible,
 .flag:focus-visible,
+.lang-toggle:focus-visible,
 .text-link:focus-visible,
 input:focus-visible {
   outline: 3px solid var(--focus);
@@ -426,7 +481,8 @@ input {
     gap: 16px;
   }
 
-  .lang-switch { justify-content: flex-end; max-width: 360px; }
+  .lang-switch { margin-left: auto; }
+  .lang-menu { left: auto; right: 0; }
 
   .timer {
     grid-row: span 2;
@@ -447,5 +503,6 @@ input {
   .phase,
   .btn,
   .choice,
-  .flag { border: 1px solid ButtonText; }
+  .flag,
+  .lang-toggle { border: 1px solid ButtonText; }
 }

@@ -391,8 +391,39 @@ function renderList() {
 }
 
 function renderLangSwitch() {
-  els.langSwitch.setAttribute("aria-label", t("langGroup"));
+  const current = window.TRANSLATIONS[currentLang];
   els.langSwitch.replaceChildren();
+
+  const toggle = document.createElement("button");
+  toggle.type = "button";
+  toggle.id = "lang-toggle";
+  toggle.className = "lang-toggle";
+  toggle.setAttribute("aria-expanded", "false");
+  toggle.setAttribute("aria-haspopup", "true");
+  toggle.setAttribute("aria-controls", "lang-menu");
+  toggle.setAttribute("aria-label", t("langGroup") + ", " + current.languageName);
+  const currentImg = document.createElement("img");
+  currentImg.src = "flags/" + currentLang + ".svg";
+  currentImg.alt = "";
+  currentImg.width = 36;
+  currentImg.height = 24;
+  const currentName = document.createElement("span");
+  currentName.className = "lang-toggle-name";
+  currentName.textContent = current.languageName;
+  const caret = document.createElement("span");
+  caret.className = "lang-toggle-caret";
+  caret.setAttribute("aria-hidden", "true");
+  toggle.append(currentImg, currentName, caret);
+  toggle.addEventListener("click", function () {
+    setLangOpen(toggle.getAttribute("aria-expanded") !== "true");
+  });
+
+  const menu = document.createElement("div");
+  menu.id = "lang-menu";
+  menu.className = "lang-menu";
+  menu.hidden = true;
+  menu.setAttribute("role", "group");
+  menu.setAttribute("aria-label", t("langGroup"));
   for (const code of window.LANG_ORDER) {
     const pack = window.TRANSLATIONS[code];
     const button = document.createElement("button");
@@ -408,9 +439,26 @@ function renderLangSwitch() {
     img.width = 36;
     img.height = 24;
     button.append(img);
-    button.addEventListener("click", function () { setLanguage(code); });
-    els.langSwitch.append(button);
+    button.addEventListener("click", function () {
+      setLanguage(code);
+      const nextToggle = document.querySelector("#lang-toggle");
+      if (nextToggle) nextToggle.focus();
+    });
+    menu.append(button);
   }
+
+  els.langSwitch.append(toggle, menu);
+}
+
+function setLangOpen(open) {
+  const toggle = document.querySelector("#lang-toggle");
+  const menu = document.querySelector("#lang-menu");
+  if (!toggle || !menu) return;
+  menu.hidden = !open;
+  toggle.setAttribute("aria-expanded", open ? "true" : "false");
+  if (!open) return;
+  const current = menu.querySelector('[aria-pressed="true"]') || menu.querySelector(".flag");
+  if (current) current.focus();
 }
 
 function renderBanners() {
@@ -603,6 +651,35 @@ function init() {
   for (const input of [els.focus, els.breakInput]) {
     input.addEventListener("wheel", function () { input.blur(); }, { passive: true });
   }
+  document.addEventListener("click", function (event) {
+    if (!els.langSwitch.contains(event.target)) setLangOpen(false);
+  });
+  document.addEventListener("keydown", function (event) {
+    const menu = document.querySelector("#lang-menu");
+    const toggle = document.querySelector("#lang-toggle");
+    if (!menu || menu.hidden) return;
+    const flags = Array.from(menu.querySelectorAll(".flag"));
+    if (!flags.length) return;
+    const index = flags.indexOf(document.activeElement);
+    if (event.key === "Escape") {
+      setLangOpen(false);
+      if (toggle) toggle.focus();
+      event.preventDefault();
+    } else if (event.key === "ArrowRight" || event.key === "ArrowDown" || event.key === "ArrowLeft" || event.key === "ArrowUp") {
+      event.preventDefault();
+      const backward = event.key === "ArrowLeft" || event.key === "ArrowUp";
+      const next = index < 0
+        ? (backward ? flags.length - 1 : 0)
+        : (index + (backward ? -1 : 1) + flags.length) % flags.length;
+      flags[next].focus();
+    } else if (event.key === "Home") {
+      event.preventDefault();
+      flags[0].focus();
+    } else if (event.key === "End") {
+      event.preventDefault();
+      flags[flags.length - 1].focus();
+    }
+  });
   document.addEventListener("visibilitychange", function () {
     if (running) tick();
   });
