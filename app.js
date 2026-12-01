@@ -95,6 +95,7 @@ let soundSettings = loadSoundSettings();
 let customSounds = [];
 let customSoundsReady = false;
 let activeSources = [];
+let playGeneration = 0;
 
 function minutesToMs(minutes) {
   return minutes * 60 * 1000;
@@ -458,7 +459,7 @@ function useDefaultSound() {
   renderSounds();
 }
 
-function playCustom(id, master) {
+function playCustom(id, master, generation) {
   const item = customSounds.find(function (sound) { return sound.id === id; });
   if (!item) {
     useDefaultSound();
@@ -468,6 +469,8 @@ function playCustom(id, master) {
   item.blob.arrayBuffer().then(function (buffer) {
     return audioCtx.decodeAudioData(buffer.slice(0));
   }).then(function (audioBuffer) {
+    if (generation !== playGeneration) return;
+    stopActive();
     const source = audioCtx.createBufferSource();
     const gain = audioCtx.createGain();
     source.buffer = audioBuffer;
@@ -478,6 +481,7 @@ function playCustom(id, master) {
     source.stop(audioCtx.currentTime + Math.min(audioBuffer.duration, MAX_SOUND_SECONDS));
     activeSources.push(source);
   }).catch(function () {
+    if (generation !== playGeneration) return;
     useDefaultSound();
     try { scheduleBuiltin(audioCtx, master, "soft-bell"); } catch { /* ignore */ }
   });
@@ -485,16 +489,18 @@ function playCustom(id, master) {
 
 function playSound(id, preview) {
   if (!preview && soundSettings.muted) return;
+  const generation = ++playGeneration;
   primeAudio();
   if (!audioCtx) return;
   const run = function () {
+    if (generation !== playGeneration) return;
     try {
       stopActive();
       const master = audioCtx.createGain();
       master.gain.setValueAtTime((soundSettings.volume / 100) * MASTER_MAX, audioCtx.currentTime);
       master.connect(audioCtx.destination);
       if (isBuiltin(id)) scheduleBuiltin(audioCtx, master, id);
-      else playCustom(id, master);
+      else playCustom(id, master, generation);
     } catch {
       // A failed sound does not stop the timer.
     }
@@ -794,7 +800,7 @@ function renderLangSwitch() {
   toggle.setAttribute("aria-controls", "lang-menu");
   toggle.setAttribute("aria-label", t("langGroup") + ", " + current.languageName);
   const currentImg = document.createElement("img");
-  currentImg.src = "flags/" + currentLang + ".svg?v=5";
+  currentImg.src = "flags/" + currentLang + ".svg?v=6";
   currentImg.alt = "";
   currentImg.width = 36;
   currentImg.height = 24;
@@ -825,7 +831,7 @@ function renderLangSwitch() {
     button.title = pack.languageName;
     button.setAttribute("aria-pressed", code === currentLang ? "true" : "false");
     const img = document.createElement("img");
-    img.src = "flags/" + code + ".svg?v=5";
+    img.src = "flags/" + code + ".svg?v=6";
     img.alt = "";
     img.width = 36;
     img.height = 24;
@@ -1068,7 +1074,16 @@ function init() {
   els.soundSelect.addEventListener("change", function () {
     soundSettings.id = els.soundSelect.value || "soft-bell";
     persistSound();
-    renderSounds();
+    const selected = els.soundSelect.selectedOptions[0];
+    const name = selected ? selected.textContent : t("soundSoftBell");
+    els.soundPreview.textContent = t("soundPreview");
+    els.soundPreview.setAttribute("aria-label", t("soundPreviewNamed").replace("{name}", name));
+    if (soundSettings.muted) {
+      playGeneration += 1;
+      stopActive();
+      return;
+    }
+    playSound(soundSettings.id, true);
   });
   els.soundPreview.addEventListener("click", function () {
     playSound(soundSettings.id, true);
