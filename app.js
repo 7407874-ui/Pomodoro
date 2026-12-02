@@ -75,6 +75,7 @@ const els = {
   breakInput: document.querySelector("#break-minutes"),
   message: document.querySelector("#message"),
   footerPrivacy: document.querySelector("#footer-privacy"),
+  privacyPolicy: document.querySelector("#privacy-policy"),
   privacy: document.querySelector("#privacy"),
   privacyTitle: document.querySelector("#privacy-title"),
   privacyBody: document.querySelector("#privacy-body"),
@@ -839,7 +840,7 @@ function renderLangSwitch() {
   toggle.setAttribute("aria-controls", "lang-menu");
   toggle.setAttribute("aria-label", t("langGroup") + ", " + current.languageName);
   const currentImg = document.createElement("img");
-  currentImg.src = "flags/" + currentLang + ".svg?v=10";
+  currentImg.src = "flags/" + currentLang + ".svg?v=11";
   currentImg.alt = "";
   currentImg.width = 36;
   currentImg.height = 24;
@@ -870,7 +871,7 @@ function renderLangSwitch() {
     button.title = pack.languageName;
     button.setAttribute("aria-pressed", code === currentLang ? "true" : "false");
     const img = document.createElement("img");
-    img.src = "flags/" + code + ".svg?v=10";
+    img.src = "flags/" + code + ".svg?v=11";
     img.alt = "";
     img.width = 36;
     img.height = 24;
@@ -930,6 +931,9 @@ function renderStatic() {
   els.saveButton.textContent = t("save");
   els.reset.textContent = t("reset");
   els.footerPrivacy.textContent = t("footerPrivacy");
+  if (els.privacyPolicy) {
+    els.privacyPolicy.textContent = currentLang === "sv" ? "Integritetspolicy" : "Privacy policy";
+  }
   els.privacyTitle.textContent = t("privacyTitle");
   els.privacyBody.textContent = t("privacyBody");
   renderLangSwitch();
