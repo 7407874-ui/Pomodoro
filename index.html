@@ -56,7 +56,7 @@
   <meta property="og:description" content="Tomato25. Focus and a break in your browser. Your timers stay in this browser.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='9' r='5.2' fill='%23c0392b'/%3E%3Cpath d='M8 4.2c.2-1.4 1.6-2.2 3-2.2-.6 1.2-.6 2-.4 2.6-1 .2-1.8.1-2.6-.4z' fill='%232f7d32'/%3E%3Ctext x='8' y='11.2' text-anchor='middle' fill='%23fffaf7' font-family='system-ui,sans-serif' font-size='5.2' font-weight='700'%3E25%3C/text%3E%3C/svg%3E">
   <title>Tomato25</title>
-  <link rel="stylesheet" href="style.css?v=11">
+  <link rel="stylesheet" href="style.css?v=12">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5635643956039757" crossorigin="anonymous"></script>
 </head>
 <body>
@@ -172,6 +172,33 @@
       </div>
     </details>
 
+    <section class="panel guide" id="guide" dir="ltr">
+      <div id="guide-en" lang="en">
+        <h2>How to use the timer</h2>
+        <p>The Pomodoro technique splits a piece of work into a focus block and a short break. You pick one task, stay with it until the timer ends, and then stop. The usual lengths, and the default on this page, are 25 minutes of focus and 5 minutes of break. When a phase ends, Tomato25 switches to the other phase and plays the sound you chose.</p>
+        <p>After four focus blocks, the technique adds a longer break, so you can leave the work before the next set. This page does not insert that longer break for you. It repeats the focus length and the break length of the timer you have selected. When you want the longer pause, take it yourself, or save a timer with the lengths you actually use.</p>
+        <h3>Before you start</h3>
+        <p>Name the task before you press Start. A block is easier to finish when it is one thing: a section to write, a problem to solve, a pile to clear. If a distraction takes you off that task, start the focus again instead of counting those minutes.</p>
+        <p>Use the short break to stand up, look away from the screen, or get a drink. Opening messages in that pause often uses up the next block too. When the break ends, go back to the same task unless it is done.</p>
+        <h3>What the page stores</h3>
+        <p>The default timer is always available: 25 minutes of focus and 5 minutes of break. You can save your own timers. Each one has a name, a focus length and a break length, in whole minutes from 1 to 180. The list, the timer you selected, your language and the sound choice are stored in localStorage in this browser. Sound files you add stay in IndexedDB here. They are not sent to a Tomato25 server, and there is no account. A reload keeps the saved settings and starts the countdown over. The ring and the tab title follow the clock, so leaving the tab does not by itself change the time left.</p>
+        <h3>About the publisher</h3>
+        <p>Fredrik Nilsson publishes Tomato25. He is the controller of personal data for the site. A contact address will be published in the privacy policy when one is available. The page is a timer in the browser: there is no login, and the timers you create stay on your device.</p>
+      </div>
+      <div id="guide-sv" lang="sv" hidden>
+        <h2>Så använder du timern</h2>
+        <p>Pomodoro delar ett arbete i ett fokuserat pass och en kort rast. Du väljer en sak att göra, håller dig till den tills tiden tar slut och stannar då. Den vanliga längden, och standard på den här sidan, är 25 minuter fokus och 5 minuter rast. När ett pass tar slut byter Tomato25 till det andra passet och spelar ljudet du valt.</p>
+        <p>Efter fyra fokuspass hör en längre rast till tekniken, så att du kan lämna arbetet innan nästa omgång. Sidan lägger inte in den längre rasten åt dig. Timern upprepar fokuslängden och rastlängden för den timer du har valt. När du vill ha den längre pausen tar du den själv, eller sparar en timer med de längder du faktiskt använder.</p>
+        <h3>Innan du startar</h3>
+        <p>Bestäm uppgiften innan du trycker på start. Ett pass är lättare att bli klar med om det är en sak: ett stycke att skriva, ett problem att lösa, en hög att ta undan. Om något drar dig bort från den uppgiften så länge att passet inte längre är det du tänkte göra, börja om fokuspasset i stället för att räkna minuter som gick till annat.</p>
+        <p>Använd den korta rasten till att resa dig, titta bort från skärmen eller hämta något att dricka. Att öppna mejl eller ett flöde under de minuterna tar ofta nästa pass också. När rasten är slut går du tillbaka till samma uppgift, om den inte är klar.</p>
+        <h3>Det som sparas</h3>
+        <p>Standardtimern finns alltid kvar: 25 minuter fokus och 5 minuter rast. Du kan spara egna timers. Var och en har ett namn, en fokuslängd och en rastlängd, i hela minuter från 1 till 180. Listan, timern du valt, språket och ljudvalet sparas i localStorage i den här webbläsaren. Ljudfiler du lägger till stannar i IndexedDB här. De skickas inte till en Tomato25-server, och det finns inget konto. En omladdning behåller de sparade inställningarna och börjar nedräkningen om. Ringen och flikens titel följer klockan, så tiden kvar glider inte bara för att fliken låg i bakgrunden.</p>
+        <h3>Om utgivaren</h3>
+        <p>Fredrik Nilsson ger ut Tomato25. Han är personuppgiftsansvarig för sidan. En kontaktadress publiceras i integritetspolicyn när en sådan finns. Sidan är en timer i webbläsaren: det finns ingen inloggning, och timers du skapar stannar på din enhet.</p>
+      </div>
+    </section>
+
     <footer class="footer">
       <button type="button" id="footer-privacy" class="text-link">Cookies and storage</button>
       <a id="privacy-policy" class="text-link" href="privacy.html">Privacy policy</a>
@@ -181,7 +208,7 @@
       </section>
     </footer>
   </main>
-  <script src="lang.js?v=11"></script>
-  <script src="app.js?v=11"></script>
+  <script src="lang.js?v=12"></script>
+  <script src="app.js?v=12"></script>
 </body>
 </html>

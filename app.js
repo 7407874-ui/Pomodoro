@@ -79,6 +79,8 @@ const els = {
   privacy: document.querySelector("#privacy"),
   privacyTitle: document.querySelector("#privacy-title"),
   privacyBody: document.querySelector("#privacy-body"),
+  guideEn: document.querySelector("#guide-en"),
+  guideSv: document.querySelector("#guide-sv"),
   description: document.querySelector('meta[name="description"]'),
 };
 
@@ -840,7 +842,7 @@ function renderLangSwitch() {
   toggle.setAttribute("aria-controls", "lang-menu");
   toggle.setAttribute("aria-label", t("langGroup") + ", " + current.languageName);
   const currentImg = document.createElement("img");
-  currentImg.src = "flags/" + currentLang + ".svg?v=11";
+  currentImg.src = "flags/" + currentLang + ".svg?v=12";
   currentImg.alt = "";
   currentImg.width = 36;
   currentImg.height = 24;
@@ -871,7 +873,7 @@ function renderLangSwitch() {
     button.title = pack.languageName;
     button.setAttribute("aria-pressed", code === currentLang ? "true" : "false");
     const img = document.createElement("img");
-    img.src = "flags/" + code + ".svg?v=11";
+    img.src = "flags/" + code + ".svg?v=12";
     img.alt = "";
     img.width = 36;
     img.height = 24;
@@ -936,6 +938,11 @@ function renderStatic() {
   }
   els.privacyTitle.textContent = t("privacyTitle");
   els.privacyBody.textContent = t("privacyBody");
+  if (els.guideEn && els.guideSv) {
+    const swedishGuide = currentLang === "sv";
+    els.guideEn.hidden = swedishGuide;
+    els.guideSv.hidden = !swedishGuide;
+  }
   renderLangSwitch();
   renderBanners();
   renderList();

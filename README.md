@@ -8,4 +8,4 @@ The interface is available in 39 language choices. American English is the defau
 
 The end-of-phase sound can be changed. Built-in tones are made in the browser. Sound files you add stay in this browser and are not uploaded.
 
-The page sets no cookies and does not use analytics. Open [tomato25.com](https://tomato25.com/) or `index.html` locally.
+Timer settings stay in the browser. Google may use cookies for ads after consent. The privacy policy is on [tomato25.com/privacy.html](https://tomato25.com/privacy.html). Open [tomato25.com](https://tomato25.com/) or `index.html` locally.
