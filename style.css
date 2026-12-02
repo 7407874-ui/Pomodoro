@@ -37,7 +37,7 @@ html { font-size: 100%; }
 body {
   margin: 0;
   min-height: 100dvh;
-  font-family: system-ui, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Devanagari", "Nirmala UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Noto Sans CJK SC", "Droid Sans Fallback", sans-serif;
+  font-family: system-ui, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Arabic", "Noto Naskh Arabic", "Noto Nastaliq Urdu", "Noto Sans Bengali", "Noto Sans Devanagari", "Nirmala UI", "Noto Sans Telugu", "Noto Sans Tamil", "Noto Sans Thai", "Leelawadee UI", "Hiragino Sans", "Yu Gothic", "Meiryo", "Malgun Gothic", "Apple SD Gothic Neo", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Noto Sans CJK SC", "Noto Sans CJK JP", "Noto Sans CJK KR", "WenQuanYi Micro Hei", "Droid Sans Fallback", sans-serif;
   line-height: 1.45;
   color: var(--ink);
   background-color: var(--bg);
@@ -51,6 +51,45 @@ body {
 }
 
 h1, h2, p { margin: 0; }
+
+:lang(ar),
+:lang(fa) {
+  font-family: "Noto Naskh Arabic", "Noto Sans Arabic", "Geeza Pro", "Al Bayan", "Baghdad", "Damascus", "Nadeem", "Tahoma", "Segoe UI", sans-serif;
+}
+
+:lang(ur),
+:lang(pnb) {
+  font-family: "Noto Nastaliq Urdu", "Urdu Typesetting", "Jameel Noori Nastaleeq", "Noto Naskh Arabic", "Noto Sans Arabic", "Geeza Pro", "Al Bayan", "Tahoma", "Segoe UI", sans-serif;
+}
+
+:lang(bn) {
+  font-family: "Noto Sans Bengali", "Nirmala UI", "Vrinda", "Bangla Sangam MN", "Kohinoor Bangla", "Lohit Bengali", system-ui, sans-serif;
+}
+
+:lang(hi),
+:lang(mr) {
+  font-family: "Noto Sans Devanagari", "Nirmala UI", "Kohinoor Devanagari", "Devanagari Sangam MN", "Mangal", system-ui, sans-serif;
+}
+
+:lang(te) {
+  font-family: "Noto Sans Telugu", "Nirmala UI", "Kohinoor Telugu", "Telugu Sangam MN", "Gautami", "Vani", system-ui, sans-serif;
+}
+
+:lang(ta) {
+  font-family: "Noto Sans Tamil", "Nirmala UI", "Kohinoor Tamil", "Tamil Sangam MN", "Latha", "InaiMathi", system-ui, sans-serif;
+}
+
+:lang(th) {
+  font-family: "Noto Sans Thai", "Leelawadee UI", "Thonburi", "Ayuthaya", "Sukhumvit Set", "Tahoma", system-ui, sans-serif;
+}
+
+:lang(ja) {
+  font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Yu Gothic UI", "Meiryo", "Noto Sans CJK JP", "Noto Sans JP", "WenQuanYi Micro Hei", "Droid Sans Fallback", system-ui, sans-serif;
+}
+
+:lang(ko) {
+  font-family: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans CJK KR", "Noto Sans KR", "WenQuanYi Micro Hei", "Droid Sans Fallback", system-ui, sans-serif;
+}
 
 button, input { font: inherit; color: inherit; }
 
@@ -127,7 +166,8 @@ h1 {
   gap: 8px;
   max-width: 100%;
   min-height: 44px;
-  padding: 4px 10px 4px 4px;
+  padding-block: 4px;
+  padding-inline: 4px 10px;
   border: 1px solid var(--line);
   border-radius: 12px;
   background: var(--card);
@@ -168,8 +208,11 @@ h1 {
   position: absolute;
   z-index: 20;
   top: calc(100% + 6px);
-  left: 0;
+  inset-inline-start: 0;
   width: min(280px, calc(100vw - 32px));
+  max-height: min(248px, calc(100dvh - 140px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 6px;
@@ -279,6 +322,8 @@ h1 {
   font-weight: 700;
   line-height: 1;
   letter-spacing: -0.04em;
+  direction: ltr;
+  unicode-bidi: isolate;
   font-variant-numeric: tabular-nums lining-nums;
   color: var(--accent);
   transition: color 200ms ease;
@@ -335,7 +380,7 @@ h2 {
 .choice {
   width: 100%;
   min-height: 48px;
-  text-align: left;
+  text-align: start;
   padding: 0.65rem 0.75rem;
   border: 1px solid var(--line);
   background: transparent;
@@ -349,6 +394,10 @@ h2 {
   color: var(--ink);
   font-weight: 700;
   box-shadow: inset 4px 0 0 var(--accent);
+}
+
+[dir="rtl"] .choice[aria-pressed="true"] {
+  box-shadow: inset -4px 0 0 var(--accent);
 }
 
 .btn {
@@ -417,6 +466,10 @@ input {
   background: var(--field);
   color: var(--ink);
   font-size: 1rem;
+}
+
+input[type="number"] {
+  direction: ltr;
 }
 
 input[type="checkbox"],
@@ -671,8 +724,8 @@ input[type="file"] {
     gap: 16px;
   }
 
-  .lang-switch { margin-left: auto; }
-  .lang-menu { left: auto; right: 0; }
+  .lang-switch { margin-inline-start: auto; }
+  .lang-menu { inset-inline-start: auto; inset-inline-end: 0; }
 
   .sound-panel { grid-column: 1 / -1; }
 

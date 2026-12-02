@@ -112,6 +112,10 @@ function htmlLang(code) {
   return window.HTML_LANG[code] || code;
 }
 
+function isRtl(code) {
+  return code === "ar" || code === "ur" || code === "fa" || code === "pnb";
+}
+
 function formatRemaining(ms) {
   const totalSeconds = Math.max(0, Math.ceil(ms / 1000));
   const minutes = Math.floor(totalSeconds / 60);
@@ -238,17 +242,44 @@ function nameTaken(name) {
   return state.timers.some((timer) => fold(timer.name) === key);
 }
 
+function hasLang(code) {
+  return Object.prototype.hasOwnProperty.call(window.TRANSLATIONS, code);
+}
+
 function matchLang(tag) {
   if (!tag || typeof tag !== "string") return null;
   const norm = tag.toLowerCase().replace(/_/g, "-");
-  if (norm === "zh" || norm.startsWith("zh-")) return "zh";
-  if (
-    norm === "nb" || norm.startsWith("nb-") ||
-    norm === "nn" || norm.startsWith("nn-") ||
-    norm === "no" || norm.startsWith("no-")
-  ) return "no";
-  const primary = norm.split("-")[0];
-  if (Object.prototype.hasOwnProperty.call(window.TRANSLATIONS, primary)) return primary;
+  const parts = norm.split("-").filter(Boolean);
+  if (!parts.length) return null;
+  const primary = parts[0];
+  let region = "";
+  let script = "";
+  for (let i = 1; i < parts.length; i += 1) {
+    const part = parts[i];
+    if (!script && /^[a-z]{4}$/.test(part)) script = part;
+    else if (!region && /^[a-z]{2}$/.test(part)) region = part;
+  }
+  if (primary === "zh") return "zh";
+  if (primary === "nb" || primary === "nn" || primary === "no") return "no";
+  if (primary === "en") {
+    if ((region === "gb" || region === "uk") && hasLang("en-GB")) return "en-GB";
+    return "en";
+  }
+  if (primary === "id" || primary === "in") return hasLang("id") ? "id" : null;
+  if (primary === "tl" || primary === "fil") return hasLang("tl") ? "tl" : null;
+  if (primary === "pnb" || primary === "lah") return hasLang("pnb") ? "pnb" : null;
+  if (primary === "pa" && (region === "pk" || script === "arab")) return hasLang("pnb") ? "pnb" : null;
+  if (primary === "fa" || primary === "prs" || primary === "pes") return hasLang("fa") ? "fa" : null;
+  if (hasLang(primary)) return primary;
+  const byRegion = {
+    sa: "ar", ae: "ar", eg: "ar", qa: "ar", kw: "ar", bh: "ar", om: "ar",
+    jo: "ar", lb: "ar", sy: "ar", iq: "ar", ye: "ar", ly: "ar", tn: "ar",
+    dz: "ar", ma: "ar", sd: "ar",
+    bd: "bn", id: "id", pk: "ur", jp: "ja", ng: "pcm", vn: "vi",
+    tr: "tr", ph: "tl", ir: "fa", kr: "ko", th: "th", in: "hi",
+  };
+  const fromRegion = byRegion[region];
+  if (fromRegion && hasLang(fromRegion)) return fromRegion;
   return null;
 }
 
@@ -808,7 +839,7 @@ function renderLangSwitch() {
   toggle.setAttribute("aria-controls", "lang-menu");
   toggle.setAttribute("aria-label", t("langGroup") + ", " + current.languageName);
   const currentImg = document.createElement("img");
-  currentImg.src = "flags/" + currentLang + ".svg?v=8";
+  currentImg.src = "flags/" + currentLang + ".svg?v=9";
   currentImg.alt = "";
   currentImg.width = 36;
   currentImg.height = 24;
@@ -839,7 +870,7 @@ function renderLangSwitch() {
     button.title = pack.languageName;
     button.setAttribute("aria-pressed", code === currentLang ? "true" : "false");
     const img = document.createElement("img");
-    img.src = "flags/" + code + ".svg?v=8";
+    img.src = "flags/" + code + ".svg?v=9";
     img.alt = "";
     img.width = 36;
     img.height = 24;
@@ -872,6 +903,7 @@ function renderBanners() {
   if (suggestion) {
     const pack = window.TRANSLATIONS[suggestion];
     els.suggest.lang = htmlLang(suggestion);
+    els.suggest.dir = isRtl(suggestion) ? "rtl" : "ltr";
     els.suggestText.textContent = pack.suggestText;
     els.suggestYes.textContent = pack.suggestYes;
     els.suggestNo.textContent = pack.suggestNo;
@@ -885,6 +917,7 @@ function renderBanners() {
 
 function renderStatic() {
   document.documentElement.lang = htmlLang(currentLang);
+  document.documentElement.dir = isRtl(currentLang) ? "rtl" : "ltr";
   if (els.description) els.description.setAttribute("content", t("description"));
   els.product.textContent = t("productName");
   els.lede.textContent = t("lede");
@@ -1127,12 +1160,15 @@ function init() {
         ? (backward ? flags.length - 1 : 0)
         : (index + (backward ? -1 : 1) + flags.length) % flags.length;
       flags[next].focus();
+      flags[next].scrollIntoView({ block: "nearest", inline: "nearest" });
     } else if (event.key === "Home") {
       event.preventDefault();
       flags[0].focus();
+      flags[0].scrollIntoView({ block: "nearest", inline: "nearest" });
     } else if (event.key === "End") {
       event.preventDefault();
       flags[flags.length - 1].focus();
+      flags[flags.length - 1].scrollIntoView({ block: "nearest", inline: "nearest" });
     }
   });
   document.addEventListener("visibilitychange", function () {
