@@ -842,7 +842,7 @@ function renderLangSwitch() {
   toggle.setAttribute("aria-controls", "lang-menu");
   toggle.setAttribute("aria-label", t("langGroup") + ", " + current.languageName);
   const currentImg = document.createElement("img");
-  currentImg.src = "flags/" + currentLang + ".svg?v=12";
+  currentImg.src = "flags/" + currentLang + ".svg?v=13";
   currentImg.alt = "";
   currentImg.width = 36;
   currentImg.height = 24;
@@ -873,7 +873,7 @@ function renderLangSwitch() {
     button.title = pack.languageName;
     button.setAttribute("aria-pressed", code === currentLang ? "true" : "false");
     const img = document.createElement("img");
-    img.src = "flags/" + code + ".svg?v=12";
+    img.src = "flags/" + code + ".svg?v=13";
     img.alt = "";
     img.width = 36;
     img.height = 24;
@@ -918,6 +918,20 @@ function renderBanners() {
   els.cookieMore.textContent = t("cookieMore");
 }
 
+function fillPrivacyBody(text) {
+  const email = "privacy@tomato25.com";
+  const at = text.indexOf(email);
+  els.privacyBody.replaceChildren();
+  if (at < 0) {
+    els.privacyBody.textContent = text;
+    return;
+  }
+  const link = document.createElement("a");
+  link.href = "mailto:" + email;
+  link.textContent = email;
+  els.privacyBody.append(text.slice(0, at), link, text.slice(at + email.length));
+}
+
 function renderStatic() {
   document.documentElement.lang = htmlLang(currentLang);
   document.documentElement.dir = isRtl(currentLang) ? "rtl" : "ltr";
@@ -937,7 +951,7 @@ function renderStatic() {
     els.privacyPolicy.textContent = currentLang === "sv" ? "Integritetspolicy" : "Privacy policy";
   }
   els.privacyTitle.textContent = t("privacyTitle");
-  els.privacyBody.textContent = t("privacyBody");
+  fillPrivacyBody(t("privacyBody"));
   if (els.guideEn && els.guideSv) {
     const swedishGuide = currentLang === "sv";
     els.guideEn.hidden = swedishGuide;
