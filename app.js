@@ -839,7 +839,7 @@ function renderLangSwitch() {
   toggle.setAttribute("aria-controls", "lang-menu");
   toggle.setAttribute("aria-label", t("langGroup") + ", " + current.languageName);
   const currentImg = document.createElement("img");
-  currentImg.src = "flags/" + currentLang + ".svg?v=9";
+  currentImg.src = "flags/" + currentLang + ".svg?v=10";
   currentImg.alt = "";
   currentImg.width = 36;
   currentImg.height = 24;
@@ -870,7 +870,7 @@ function renderLangSwitch() {
     button.title = pack.languageName;
     button.setAttribute("aria-pressed", code === currentLang ? "true" : "false");
     const img = document.createElement("img");
-    img.src = "flags/" + code + ".svg?v=9";
+    img.src = "flags/" + code + ".svg?v=10";
     img.alt = "";
     img.width = 36;
     img.height = 24;

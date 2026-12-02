@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 20">
+  <rect width="40" height="10" fill="#0038A8"/>
+  <rect y="10" width="40" height="10" fill="#CE1126"/>
+  <polygon points="0,0 18,10 0,20" fill="#fff"/>
+  <line x1="10.35" y1="10.00" x2="11.75" y2="10.00" stroke="#FCD116" stroke-width="0.7" stroke-linecap="round"/><line x1="9.72" y1="11.52" x2="10.71" y2="12.51" stroke="#FCD116" stroke-width="0.7" stroke-linecap="round"/><line x1="8.20" y1="12.15" x2="8.20" y2="13.55" stroke="#FCD116" stroke-width="0.7" stroke-linecap="round"/><line x1="6.68" y1="11.52" x2="5.69" y2="12.51" stroke="#FCD116" stroke-width="0.7" stroke-linecap="round"/><line x1="6.05" y1="10.00" x2="4.65" y2="10.00" stroke="#FCD116" stroke-width="0.7" stroke-linecap="round"/><line x1="6.68" y1="8.48" x2="5.69" y2="7.49" stroke="#FCD116" stroke-width="0.7" stroke-linecap="round"/><line x1="8.20" y1="7.85" x2="8.20" y2="6.45" stroke="#FCD116" stroke-width="0.7" stroke-linecap="round"/><line x1="9.72" y1="8.48" x2="10.71" y2="7.49" stroke="#FCD116" stroke-width="0.7" stroke-linecap="round"/>
+  <circle cx="8.2" cy="10" r="1.7" fill="#FCD116"/>
+  <polygon points="3.30,1.75 3.50,2.32 4.11,2.34 3.62,2.71 3.80,3.29 3.30,2.94 2.80,3.29 2.98,2.71 2.49,2.34 3.10,2.32" fill="#FCD116"/>
+  <polygon points="3.30,16.55 3.50,17.12 4.11,17.14 3.62,17.51 3.80,18.09 3.30,17.74 2.80,18.09 2.98,17.51 2.49,17.14 3.10,17.12" fill="#FCD116"/>
+  <polygon points="15.20,9.15 15.40,9.72 16.01,9.74 15.52,10.11 15.70,10.69 15.20,10.34 14.70,10.69 14.88,10.11 14.39,9.74 15.00,9.72" fill="#FCD116"/>
+</svg>
