@@ -75,7 +75,6 @@ const els = {
   breakInput: document.querySelector("#break-minutes"),
   message: document.querySelector("#message"),
   footerPrivacy: document.querySelector("#footer-privacy"),
-  privacyPolicy: document.querySelector("#privacy-policy"),
   privacy: document.querySelector("#privacy"),
   privacyTitle: document.querySelector("#privacy-title"),
   privacyBody: document.querySelector("#privacy-body"),
@@ -932,6 +931,19 @@ function fillPrivacyBody(text) {
   els.privacyBody.append(text.slice(0, at), link, text.slice(at + email.length));
 }
 
+function renderNav() {
+  const pack = currentLang === "sv"
+    ? { menu: "Webbplats", timer: "Timer", guide: "Pomodoro-guiden", about: "Om oss", contact: "Kontakt", privacy: "Integritetspolicy" }
+    : { menu: "Site", timer: "Timer", guide: "Pomodoro guide", about: "About", contact: "Contact", privacy: "Privacy policy" };
+  const navs = document.querySelectorAll(".site-nav");
+  for (const nav of navs) nav.setAttribute("aria-label", pack.menu);
+  const links = document.querySelectorAll("[data-nav]");
+  for (const link of links) {
+    const key = link.getAttribute("data-nav");
+    if (pack[key]) link.textContent = pack[key];
+  }
+}
+
 function renderStatic() {
   document.documentElement.lang = htmlLang(currentLang);
   document.documentElement.dir = isRtl(currentLang) ? "rtl" : "ltr";
@@ -947,9 +959,7 @@ function renderStatic() {
   els.saveButton.textContent = t("save");
   els.reset.textContent = t("reset");
   els.footerPrivacy.textContent = t("footerPrivacy");
-  if (els.privacyPolicy) {
-    els.privacyPolicy.textContent = currentLang === "sv" ? "Integritetspolicy" : "Privacy policy";
-  }
+  renderNav();
   els.privacyTitle.textContent = t("privacyTitle");
   fillPrivacyBody(t("privacyBody"));
   if (els.guideEn && els.guideSv) {

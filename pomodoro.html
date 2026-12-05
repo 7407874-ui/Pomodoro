@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-ready="true" data-title-en="The Pomodoro technique · Tomato25" data-title-sv="Pomodoro-tekniken · Tomato25">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta id="page-desc" name="description" content="What the Pomodoro technique is: the 25-minute cycle, the longer break after four blocks, interruptions, and what the Tomato25 timer does not do for you." data-en="What the Pomodoro technique is: the 25-minute cycle, the longer break after four blocks, interruptions, and what the Tomato25 timer does not do for you." data-sv="Vad Pomodoro-tekniken är: cykeln på 25 minuter, den längre rasten efter fyra pass, avbrott, och vad timern Tomato25 inte gör åt dig.">
+  <meta name="application-name" content="Tomato25">
+  <meta name="theme-color" content="#fff4ef" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1a1210" media="(prefers-color-scheme: dark)">
+  <link rel="canonical" href="https://tomato25.com/pomodoro.html">
+  <link rel="alternate" hreflang="x-default" href="https://tomato25.com/pomodoro.html">
+  <link rel="alternate" hreflang="en" href="https://tomato25.com/pomodoro.html">
+  <link rel="alternate" hreflang="sv" href="https://tomato25.com/pomodoro.html">
+  <meta property="og:title" content="The Pomodoro technique · Tomato25">
+  <meta property="og:site_name" content="Tomato25">
+  <meta property="og:url" content="https://tomato25.com/pomodoro.html">
+  <meta property="og:type" content="article">
+  <meta property="og:description" content="What the Pomodoro technique is: the 25-minute cycle, the longer break after four blocks, interruptions, and what the Tomato25 timer does not do for you.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='9' r='5.2' fill='%23c0392b'/%3E%3Cpath d='M8 4.2c.2-1.4 1.6-2.2 3-2.2-.6 1.2-.6 2-.4 2.6-1 .2-1.8.1-2.6-.4z' fill='%232f7d32'/%3E%3Ctext x='8' y='11.2' text-anchor='middle' fill='%23fffaf7' font-family='system-ui,sans-serif' font-size='5.2' font-weight='700'%3E25%3C/text%3E%3C/svg%3E">
+  <title>The Pomodoro technique · Tomato25</title>
+  <link rel="stylesheet" href="style.css?v=14">
+</head>
+<body>
+  <main class="app page">
+    <header class="top">
+      <div class="brand">
+        <a class="brand-link" href="./">
+          <svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
+            <path d="M16 7.2c.4-2.2 2.4-3.6 4.6-3.6-1 2-.8 3.2-.4 4.2-1.6.2-2.8 0-4.2-.6z" fill="#2f7d32"/>
+            <path d="M15.2 8.4c-2.2-1.6-4.6-.6-5.2.8 1.8.2 3.2.8 4.2 1.8 1-1.2 2.6-2 4.6-2-1.2 1.4-3 1.2-3.6-.6z" fill="#3d9140"/>
+            <circle cx="16" cy="19" r="9" fill="#d04228"/>
+            <path d="M16 11.2c.6 2.2.5 4.6 0 7.2" fill="none" stroke="#a8321c" stroke-width="1.1" stroke-linecap="round"/>
+            <text x="16" y="22.4" text-anchor="middle" fill="#fffaf7" font-family="system-ui, Segoe UI, sans-serif" font-size="8.5" font-weight="700">25</text>
+          </svg>
+          <span>Tomato25</span>
+        </a>
+      </div>
+    </header>
+
+    <nav class="site-nav" aria-label="Site">
+      <a href="./" data-nav="timer">Timer</a>
+      <a href="pomodoro.html" data-nav="guide" aria-current="page">Pomodoro guide</a>
+      <a href="about.html" data-nav="about">About</a>
+      <a href="contact.html" data-nav="contact">Contact</a>
+      <a href="privacy.html" data-nav="privacy">Privacy policy</a>
+    </nav>
+
+    <h1 id="page-title" data-en="The Pomodoro technique" data-sv="Pomodoro-tekniken">The Pomodoro technique</h1>
+    <div class="policy-lang">
+      <button type="button" class="btn ghost" id="lang-en" aria-pressed="true">English</button>
+      <button type="button" class="btn ghost" id="lang-sv" aria-pressed="false">Svenska</button>
+    </div>
+    <p class="hint" id="lang-note">This page is written in English and Swedish. The timer offers 39 language choices. If you chose another language there, these pages stay in English.</p>
+
+    <article class="panel policy" id="copy-en" lang="en">
+      <p>The Pomodoro technique is a way to split focused work into short, fixed blocks with breaks between them. Francesco Cirillo worked it out in the late 1980s, while he was a student, using a kitchen timer shaped like a tomato. Pomodoro is the Italian word for tomato. He later wrote the method down in a book, <cite>The Pomodoro Technique</cite>. This page describes the cycle people mean when they say they are using it. Tomato25 is an independent timer for that kind of work. It is not Cirillo’s product, and it does not follow every step of his book for you.</p>
+
+      <h2>The usual cycle</h2>
+      <p>A block of work is called a pomodoro. The lengths Cirillo published, and the default on the <a href="./">timer</a> here, are 25 minutes of focus and 5 minutes of break.</p>
+      <ol>
+        <li>Choose one task, or one slice of a larger task, before you start the clock.</li>
+        <li>Work on that until the 25 minutes end. The block is meant to be used for that task.</li>
+        <li>Stop when the timer ends, even if the task is not finished. The stop is part of the method.</li>
+        <li>Take about five minutes away from the work.</li>
+        <li>Repeat. After four focus blocks, take a longer break. Published descriptions usually put that break at 15 to 30 minutes, then start another set if the work continues.</li>
+      </ol>
+      <p>The longer break is easy to skip, because the next task is still sitting there. The point of it is to leave the work before the next set, not to fill the gap with a different task on the same screen.</p>
+
+      <h2>One task, and what an interruption means</h2>
+      <p>The method treats a pomodoro as one piece. If you switch to another job halfway through, or an interruption takes the block over, that interval was not the task you named. The usual instruction is to void that pomodoro and start the focus again, rather than to count the broken minutes as a finished block. Writing the interruption down, and dealing with it in a later block, is the habit the method recommends. Tomato25 does not decide this for you. It only runs the clock you started.</p>
+      <p>If the task is finished before the timer rings, the published method says to use the remaining time to reread or correct what you just did, and to wait for the ring before you start something else. Starting the next task early turns two estimates into one, which makes the count less useful the next time you plan.</p>
+
+      <h2>The breaks</h2>
+      <p>The short break is not a prize for concentrating. It is the other half of the cycle. Standing up, looking at something that is not the screen, or getting a drink is enough. Opening a message thread in those five minutes often uses the next focus block as well, because the new thing is now the thing in front of you.</p>
+      <p>Nothing on this site is medical advice. The technique is a way to arrange a piece of work. It does not treat a condition, and a timer cannot tell you that you have rested.</p>
+
+      <h2>Estimating the day</h2>
+      <p>A list of tasks with no sizes is hard to start, because any item might take the whole afternoon. A pomodoro is a small, known length. People who use the method estimate a task as a number of blocks, then compare that guess with the blocks they actually finish. The comparison is the useful part: the next estimate for a similar task can follow what happened, not what you hoped. Tomato25 does not store a history of finished blocks. When you reload the page, the countdown starts over. If you want a record, keep it somewhere you already write.</p>
+
+      <h2>Lengths other than 25 and 5</h2>
+      <p>Twenty-five and five are the classic pair, not a physical law. After you have used that pair enough to know how it feels, you may want a different one. Some reading needs a longer quiet stretch. Some chores are done in less. The timer on this site can save a name and two lengths, in whole minutes from 1 to 180. Changing the numbers does not keep the rest of the method. One named task, a real stop, and a longer pause after several blocks are still yours to do. A 50-minute timer with no break is just an alarm.</p>
+
+      <h2>What Tomato25 does and does not do</h2>
+      <p>The default timer is 25 minutes of focus and 5 minutes of break. When a phase ends, the page switches to the other phase and plays the sound you chose. It then repeats those two lengths. It does not count to four and insert the longer break. When you want that pause, take it, or save a separate timer whose lengths match the pause you actually take.</p>
+      <p>There is no account. The timers you save, the language and the sound choice stay in this browser. Sound files you add stay in this browser too. None of that is sent to a server run for Tomato25. The <a href="about.html">About page</a> says what the site is, and the <a href="privacy.html">privacy policy</a> covers storage and advertising cookies.</p>
+
+      <h2>Where the method fits badly</h2>
+      <p>A meeting, a conversation, or a task that cannot be paused does not become a pomodoro because a timer is running beside it. Work that needs one long unbroken stretch can also fight a 25-minute cut. The method is for focused work you are allowed to interrupt on purpose. On a day that is mostly other people’s clocks, a few protected blocks are still the part the technique can cover. It is not a plan for every hour.</p>
+    </article>
+
+    <article class="panel policy" id="copy-sv" lang="sv" hidden>
+      <p>Pomodoro-tekniken delar fokuserat arbete i korta, fasta pass med rast emellan. Francesco Cirillo tog fram den i slutet av 1980-talet, när han studerade, med ett kökstimer format som en tomat. Pomodoro är italienska för tomat. Senare beskrev han metoden i boken <cite>The Pomodoro Technique</cite>. Den här sidan beskriver cykeln som avses när någon säger att de arbetar så. Tomato25 är en fristående timer för den sortens arbete. Den är inte Cirillos produkt och genomför inte varje steg i boken åt dig.</p>
+
+      <h2>Den vanliga cykeln</h2>
+      <p>Ett arbetspass kallas en pomodoro. Längderna Cirillo publicerade, och standard på <a href="./">timern</a> här, är 25 minuter fokus och 5 minuter rast.</p>
+      <ol>
+        <li>Välj en uppgift, eller en avgränsad del av en större uppgift, innan du startar klockan.</li>
+        <li>Håll dig till den tills de 25 minuterna tar slut. Passet är tänkt att användas till den uppgiften.</li>
+        <li>Stanna när tiden tar slut, även om uppgiften inte är klar. Stoppet hör till metoden.</li>
+        <li>Ta ungefär fem minuter bort från arbetet.</li>
+        <li>Upprepa. Efter fyra fokuspass tar du en längre rast. I beskrivningar av metoden är den rasten ofta 15 till 30 minuter. Sedan kan nästa omgång börja om arbetet fortsätter.</li>
+      </ol>
+      <p>Den längre rasten är lätt att hoppa över, eftersom nästa sak fortfarande ligger kvar. Meningen är att lämna arbetet innan nästa omgång, inte att fylla luckan med en annan uppgift på samma skärm.</p>
+
+      <h2>En uppgift, och vad ett avbrott betyder</h2>
+      <p>Metoden behandlar en pomodoro som ett stycke. Om du byter till något annat mitt i passet, eller om ett avbrott tar över, var intervallet inte den uppgift du namngav. Den vanliga anvisningen är att det passet inte räknas och att du börjar fokus igen, i stället för att räkna de brutna minuterna som ett avslutat pass. Att skriva upp avbrottet och ta det i ett senare pass är vanan metoden rekommenderar. Tomato25 avgör inte det åt dig. Den kör bara den klocka du startade.</p>
+      <p>Om uppgiften blir klar innan det ringer säger den publicerade metoden att du använder resten av tiden till att läsa om eller rätta det du just gjorde, och väntar på signalen innan du börjar något annat. Att dra igång nästa uppgift för tidigt gör två uppskattningar till en, och då blir räkningen mindre användbar nästa gång du planerar.</p>
+
+      <h2>Rasterna</h2>
+      <p>Den korta rasten är inte ett pris för att du koncentrerade dig. Den är den andra halvan av cykeln. Att resa sig, titta på något som inte är skärmen eller hämta något att dricka räcker. Att öppna en meddelandetråd under de fem minuterna tar ofta nästa fokuspass också, eftersom det nya redan ligger framför dig.</p>
+      <p>Inget på den här webbplatsen är medicinska råd. Tekniken är ett sätt att lägga upp ett arbete. Den behandlar inget tillstånd, och en timer kan inte tala om att du har vilat.</p>
+
+      <h2>Att uppskatta dagen</h2>
+      <p>En lista utan storlek är svår att börja med, eftersom vilken punkt som helst kan ta hela eftermiddagen. En pomodoro är en kort, känd längd. Den som använder metoden uppskattar en uppgift som ett antal pass och jämför gissningen med de pass som faktiskt blev av. Jämförelsen är det användbara: nästa uppskattning av en liknande uppgift kan följa det som hände, inte det du hoppades. Tomato25 sparar ingen historik över avslutade pass. När du laddar om sidan börjar nedräkningen om. Vill du ha en anteckning får du föra den där du redan skriver.</p>
+
+      <h2>Andra längder än 25 och 5</h2>
+      <p>Tjugofem och fem är det klassiska paret, inte en naturlag. När du har använt det paret tillräckligt för att veta hur det känns kan du vilja ha ett annat. En del läsning behöver ett längre ostört stycke. En del sysslor är klara på kortare tid. Timern på den här webbplatsen kan spara ett namn och två längder, i hela minuter från 1 till 180. Att ändra siffrorna behåller inte resten av metoden. En namngiven uppgift, ett verkligt stopp och en längre paus efter flera pass är fortfarande något du gör själv. En timer på 50 minuter utan rast är bara en väckarklocka.</p>
+
+      <h2>Vad Tomato25 gör och inte gör</h2>
+      <p>Standardtimern är 25 minuter fokus och 5 minuter rast. När ett pass tar slut byter sidan till det andra passet och spelar ljudet du valt. Sedan upprepar den de två längderna. Den räknar inte till fyra och lägger inte in den längre rasten. När du vill ha den pausen tar du den, eller sparar en egen timer med de längder pausen faktiskt har.</p>
+      <p>Det finns inget konto. Timers du sparar, språket och ljudvalet stannar i den här webbläsaren. Ljudfiler du lägger till stannar också här. Inget av det skickas till en server som körs för Tomato25. Sidan <a href="about.html">Om oss</a> säger vad webbplatsen är, och <a href="privacy.html">integritetspolicyn</a> tar upp lagring och annonskakor.</p>
+
+      <h2>Där metoden passar illa</h2>
+      <p>Ett möte, ett samtal eller en uppgift som inte får avbrytas blir inte en pomodoro för att en timer tickar bredvid. Arbete som behöver ett enda långt stycke kan också strida mot ett snitt var 25:e minut. Metoden är till för fokuserat arbete som du får avbryta med avsikt. En dag som mest styrs av andras klockor kan ändå rymma några skyddade pass. Det är den del tekniken kan täcka. Den är inte en plan för varje timme.</p>
+    </article>
+
+    <footer class="footer">
+      <nav class="site-nav" aria-label="Site">
+        <a href="./" data-nav="timer">Timer</a>
+        <a href="pomodoro.html" data-nav="guide" aria-current="page">Pomodoro guide</a>
+        <a href="about.html" data-nav="about">About</a>
+        <a href="contact.html" data-nav="contact">Contact</a>
+        <a href="privacy.html" data-nav="privacy">Privacy policy</a>
+      </nav>
+    </footer>
+  </main>
+  <script src="pages.js?v=14"></script>
+</body>
+</html>

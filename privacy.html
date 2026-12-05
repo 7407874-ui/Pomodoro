@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr" data-ready="true">
+<html lang="en" dir="ltr" data-ready="true" data-title-en="Privacy policy · Tomato25" data-title-sv="Integritetspolicy · Tomato25">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Privacy policy for Tomato25. Timer settings stay in this browser. Advertising uses Google AdSense.">
+  <meta id="page-desc" name="description" content="Privacy policy for Tomato25. Local storage, Google AdSense cookies, personalized ads, and how to opt out." data-en="Privacy policy for Tomato25. Local storage, Google AdSense cookies, personalized ads, and how to opt out." data-sv="Integritetspolicy för Tomato25. Lokal lagring, kakor från Google AdSense, personanpassade annonser och hur du väljer bort dem.">
   <meta name="application-name" content="Tomato25">
   <meta name="theme-color" content="#fff4ef" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#1a1210" media="(prefers-color-scheme: dark)">
@@ -15,66 +15,83 @@
   <meta property="og:site_name" content="Tomato25">
   <meta property="og:url" content="https://tomato25.com/privacy.html">
   <meta property="og:type" content="website">
+  <meta property="og:description" content="Privacy policy for Tomato25. Local storage, Google AdSense cookies, personalized ads, and how to opt out.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='9' r='5.2' fill='%23c0392b'/%3E%3Cpath d='M8 4.2c.2-1.4 1.6-2.2 3-2.2-.6 1.2-.6 2-.4 2.6-1 .2-1.8.1-2.6-.4z' fill='%232f7d32'/%3E%3Ctext x='8' y='11.2' text-anchor='middle' fill='%23fffaf7' font-family='system-ui,sans-serif' font-size='5.2' font-weight='700'%3E25%3C/text%3E%3C/svg%3E">
   <title>Privacy policy · Tomato25</title>
-  <link rel="stylesheet" href="style.css?v=13">
+  <link rel="stylesheet" href="style.css?v=14">
 </head>
 <body>
-  <main class="app">
+  <main class="app page">
     <header class="top">
       <div class="brand">
-        <div>
-          <p class="lede"><a href="./">Tomato25</a></p>
-          <h1 id="policy-title">Privacy policy</h1>
-        </div>
+        <a class="brand-link" href="./">
+          <svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
+            <path d="M16 7.2c.4-2.2 2.4-3.6 4.6-3.6-1 2-.8 3.2-.4 4.2-1.6.2-2.8 0-4.2-.6z" fill="#2f7d32"/>
+            <path d="M15.2 8.4c-2.2-1.6-4.6-.6-5.2.8 1.8.2 3.2.8 4.2 1.8 1-1.2 2.6-2 4.6-2-1.2 1.4-3 1.2-3.6-.6z" fill="#3d9140"/>
+            <circle cx="16" cy="19" r="9" fill="#d04228"/>
+            <path d="M16 11.2c.6 2.2.5 4.6 0 7.2" fill="none" stroke="#a8321c" stroke-width="1.1" stroke-linecap="round"/>
+            <text x="16" y="22.4" text-anchor="middle" fill="#fffaf7" font-family="system-ui, Segoe UI, sans-serif" font-size="8.5" font-weight="700">25</text>
+          </svg>
+          <span>Tomato25</span>
+        </a>
       </div>
     </header>
 
-    <div class="policy-lang">
-      <button type="button" class="btn ghost" id="lang-en">English</button>
-      <button type="button" class="btn ghost" id="lang-sv">Svenska</button>
-    </div>
+    <nav class="site-nav" aria-label="Site">
+      <a href="./" data-nav="timer">Timer</a>
+      <a href="pomodoro.html" data-nav="guide">Pomodoro guide</a>
+      <a href="about.html" data-nav="about">About</a>
+      <a href="contact.html" data-nav="contact">Contact</a>
+      <a href="privacy.html" data-nav="privacy" aria-current="page">Privacy policy</a>
+    </nav>
 
-    <article class="panel policy" id="policy-en" lang="en">
-      <p>Tomato25 is a focus timer that runs in your browser. The controller of personal data is Fredrik Nilsson. Contact: <a href="mailto:privacy@tomato25.com">privacy@tomato25.com</a>.</p>
+    <h1 id="page-title" data-en="Privacy policy" data-sv="Integritetspolicy">Privacy policy</h1>
+    <div class="policy-lang">
+      <button type="button" class="btn ghost" id="lang-en" aria-pressed="true">English</button>
+      <button type="button" class="btn ghost" id="lang-sv" aria-pressed="false">Svenska</button>
+    </div>
+    <p class="hint" id="lang-note">This page is written in English and Swedish. The timer offers 39 language choices. If you chose another language there, these pages stay in English.</p>
+
+    <article class="panel policy" id="copy-en" lang="en">
+      <p>Tomato25 is a focus timer that runs in your browser. The controller of personal data is Fredrik Nilsson. Contact: <a href="mailto:privacy@tomato25.com">privacy@tomato25.com</a>. The same address is on the <a href="contact.html">contact page</a>. The site is described on the <a href="about.html">About page</a>.</p>
       <h2>Timer and storage</h2>
       <p>Timer settings are stored only locally in localStorage in this browser. That includes your timers, the selected timer, language, sound choice, volume, mute and whether you closed the storage notice. Custom sound files are stored only in IndexedDB in this browser. None of that is sent to a Tomato25 server. There is no account. Clearing site data for this page removes it.</p>
       <h2>Advertising</h2>
-      <p>Tomato25 is preparing Google AdSense. Ads are shown only after AdSense has approved the site. Google and its partners may use cookies to show and measure ads, including personalized ads where consent has been given. Consent is handled by Google’s consent management platform, which the site owner sets up in AdSense.</p>
-      <p>How Google uses data from partner sites: <a href="https://policies.google.com/technologies/partner-sites">https://policies.google.com/technologies/partner-sites</a>. Ad settings: <a href="https://adssettings.google.com">https://adssettings.google.com</a>.</p>
+      <p>Tomato25 uses Google AdSense on the timer page. Third-party vendors, including Google, use cookies to serve ads based on a person’s prior visits to this website or other websites. Google’s use of advertising cookies enables it and its partners to serve ads based on visits to this site and to other sites on the Internet. Ads may be personalized where consent has been given, and they may be measured.</p>
+      <h2>Your choices</h2>
+      <p>You can opt out of personalized advertising in Google’s Ad Settings: <a href="https://adssettings.google.com/">https://adssettings.google.com</a>.</p>
+      <p>How Google uses information from sites or apps that use its services: <a href="https://policies.google.com/technologies/partner-sites">https://policies.google.com/technologies/partner-sites</a>.</p>
+      <p>Google’s privacy policy: <a href="https://policies.google.com/privacy">https://policies.google.com/privacy</a>.</p>
+      <p>How Google uses cookies in advertising: <a href="https://policies.google.com/technologies/ads">https://policies.google.com/technologies/ads</a>.</p>
+      <p>You can opt out of some other vendors’ use of cookies for personalized advertising at <a href="https://www.aboutads.info/">www.aboutads.info</a>.</p>
+      <p>Where the law requires a choice before advertising cookies are stored, that choice is collected by Google’s consent management platform. The site owner sets the message up in AdSense, under Privacy &amp; messaging. Tomato25 does not show its own consent banner for ads. The notice on the timer page explains what this browser stores. Dismissing that notice does not record a decision about personalized ads.</p>
     </article>
 
-    <article class="panel policy" id="policy-sv" lang="sv" hidden>
-      <p>Tomato25 är en fokustimer som körs i webbläsaren. Personuppgiftsansvarig är Fredrik Nilsson. Kontakt: <a href="mailto:privacy@tomato25.com">privacy@tomato25.com</a>.</p>
+    <article class="panel policy" id="copy-sv" lang="sv" hidden>
+      <p>Tomato25 är en fokustimer som körs i webbläsaren. Personuppgiftsansvarig är Fredrik Nilsson. Kontakt: <a href="mailto:privacy@tomato25.com">privacy@tomato25.com</a>. Samma adress finns på <a href="contact.html">kontaktsidan</a>. Webbplatsen beskrivs på sidan <a href="about.html">Om oss</a>.</p>
       <h2>Timer och lagring</h2>
       <p>Timerinställningar sparas bara lokalt i localStorage i den här webbläsaren. Dit hör dina timers, vald timer, språk, ljudval, volym, tyst läge och om du stängt lagringmeddelandet. Egna ljudfiler sparas bara i IndexedDB i den här webbläsaren. Inget av det skickas till en Tomato25-server. Det finns inget konto. Rensar du webbplatsdata för den här sidan försvinner det som sparats.</p>
       <h2>Annonser</h2>
-      <p>Tomato25 förbereder Google AdSense. Annonser visas först när AdSense har godkänt webbplatsen. Google och dess partner kan använda kakor för att visa och mäta annonser, även personanpassade annonser där samtycke finns. Samtycke hanteras via Googles samtyckesverktyg, som webbplatsens ägare sätter upp i AdSense.</p>
-      <p>Så använder Google data från partnersajter: <a href="https://policies.google.com/technologies/partner-sites">https://policies.google.com/technologies/partner-sites</a>. Annonsinställningar: <a href="https://adssettings.google.com">https://adssettings.google.com</a>.</p>
+      <p>Tomato25 använder Google AdSense på timersidan. Tredjepartsleverantörer, däribland Google, använder kakor för att visa annonser utifrån en persons tidigare besök på den här webbplatsen eller på andra webbplatser. Googles användning av annonskakor gör att Google och dess partner kan visa annonser utifrån besök på den här webbplatsen och på andra webbplatser på internet. Annonser kan vara personanpassade när samtycke har getts, och de kan mätas.</p>
+      <h2>Dina val</h2>
+      <p>Du kan välja bort personanpassad annonsering i Googles annonsinställningar: <a href="https://adssettings.google.com/">https://adssettings.google.com</a>.</p>
+      <p>Så använder Google information från webbplatser och appar som använder Googles tjänster: <a href="https://policies.google.com/technologies/partner-sites">https://policies.google.com/technologies/partner-sites</a>.</p>
+      <p>Googles integritetspolicy: <a href="https://policies.google.com/privacy">https://policies.google.com/privacy</a>.</p>
+      <p>Så använder Google kakor i annonsering: <a href="https://policies.google.com/technologies/ads">https://policies.google.com/technologies/ads</a>.</p>
+      <p>Du kan välja bort vissa andra leverantörers användning av kakor för personanpassad annonsering på <a href="https://www.aboutads.info/">www.aboutads.info</a>.</p>
+      <p>Där lagen kräver ett val innan annonskakor lagras samlas valet in av Googles samtyckesverktyg. Webbplatsens ägare sätter upp meddelandet i AdSense, under Sekretess och meddelanden (Privacy &amp; messaging). Tomato25 visar ingen egen samtyckesbanner för annonser. Meddelandet på timersidan förklarar vad den här webbläsaren lagrar. Att stänga det meddelandet är inget beslut om personanpassade annonser.</p>
     </article>
 
-    <p><a class="text-link" href="./">Tomato25</a></p>
+    <footer class="footer">
+      <nav class="site-nav" aria-label="Site">
+        <a href="./" data-nav="timer">Timer</a>
+        <a href="pomodoro.html" data-nav="guide">Pomodoro guide</a>
+        <a href="about.html" data-nav="about">About</a>
+        <a href="contact.html" data-nav="contact">Contact</a>
+        <a href="privacy.html" data-nav="privacy" aria-current="page">Privacy policy</a>
+      </nav>
+    </footer>
   </main>
-  <script>
-    (function () {
-      var title = document.getElementById("policy-title");
-      var english = document.getElementById("policy-en");
-      var swedish = document.getElementById("policy-sv");
-      function show(lang) {
-        var sv = lang === "sv";
-        english.hidden = sv;
-        swedish.hidden = !sv;
-        document.documentElement.lang = sv ? "sv" : "en";
-        title.textContent = sv ? "Integritetspolicy" : "Privacy policy";
-        document.title = (sv ? "Integritetspolicy" : "Privacy policy") + " · Tomato25";
-      }
-      function storedLang() {
-        try { return localStorage.getItem("tomat-lang") === "sv" ? "sv" : "en"; }
-        catch (err) { return "en"; }
-      }
-      show(storedLang());
-      document.getElementById("lang-en").addEventListener("click", function () { show("en"); });
-      document.getElementById("lang-sv").addEventListener("click", function () { show("sv"); });
-    })();
-  </script>
+  <script src="pages.js?v=14"></script>
 </body>
 </html>

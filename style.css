@@ -107,6 +107,8 @@ html:not([data-ready]) .app { visibility: hidden; }
   gap: 14px;
 }
 
+.app.page { width: min(42rem, 100%); }
+
 .notices { display: grid; gap: 10px; }
 
 .notices:empty,
@@ -444,6 +446,8 @@ h2 {
 .flag:focus-visible,
 .lang-toggle:focus-visible,
 .text-link:focus-visible,
+.site-nav a:focus-visible,
+.brand-link:focus-visible,
 input:focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
@@ -680,6 +684,60 @@ input[type="file"] {
   justify-items: start;
 }
 
+.site-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+}
+
+.app > .site-nav {
+  padding-bottom: 2px;
+  border-bottom: 1px solid var(--line);
+}
+
+.site-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.15rem 0;
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+}
+
+.site-nav a:hover,
+.site-nav a[aria-current="page"] {
+  color: var(--accent-ink);
+  border-bottom-color: var(--accent);
+}
+
+.footer .site-nav a {
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.footer .site-nav a:hover,
+.footer .site-nav a[aria-current="page"] {
+  color: var(--accent-ink);
+}
+
+.brand-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.policy-lang .btn[aria-pressed="true"] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
 .text-link {
   background: none;
   border: 0;
@@ -712,6 +770,14 @@ input[type="file"] {
 .policy p,
 .policy li { overflow-wrap: anywhere; }
 
+.policy ol,
+.policy ul {
+  margin: 0;
+  padding-inline-start: 1.25rem;
+  display: grid;
+  gap: 8px;
+}
+
 .policy a { color: var(--accent-ink); }
 
 .guide {
@@ -727,6 +793,8 @@ input[type="file"] {
 }
 
 .guide p { margin: 0; }
+
+.guide a { color: var(--accent-ink); }
 
 .policy-lang {
   display: flex;
@@ -749,7 +817,10 @@ input[type="file"] {
 
   .notices,
   .top,
+  .site-nav,
   .footer { grid-column: 1 / -1; }
+
+  .app.page { grid-template-columns: 1fr; }
 
   .top {
     display: flex;
